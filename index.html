@@ -20,48 +20,34 @@
   *{box-sizing:border-box; margin:0; padding:0;}
   html{scroll-behavior:smooth;}
   body{
-    background:var(--paper);
     color:var(--ink);
     font-family:var(--font-body);
     line-height:1.5;
     -webkit-font-smoothing:antialiased;
     min-height:100vh;
-    position:relative;
+    /* soft watercolor-style background, painted on the page itself so nothing can cover it */
+    background-color:#EFEADB;
+    background-image:
+      radial-gradient(ellipse 60% 50% at 8% 4%,   rgba(122,158,138,0.55), transparent 70%),
+      radial-gradient(ellipse 55% 45% at 96% 12%, rgba(214,150,120,0.45), transparent 70%),
+      radial-gradient(ellipse 70% 55% at 4% 100%, rgba(232,214,170,0.75), transparent 70%),
+      radial-gradient(ellipse 60% 50% at 100% 96%, rgba(122,158,138,0.40), transparent 70%),
+      linear-gradient(180deg, #F6F2E6 0%, #EDE7D5 100%);
+    background-attachment:fixed;
+    background-repeat:no-repeat;
   }
-  /* soft ambient background — a few slow, blurred color blobs behind the content */
-  body::before{
-    content:'';
-    position:fixed; inset:0; z-index:-2;
-    background:
-      radial-gradient(38vw 38vw at 12% 8%, rgba(76,107,93,0.16), transparent 60%),
-      radial-gradient(42vw 42vw at 92% 18%, rgba(192,103,74,0.11), transparent 60%),
-      radial-gradient(46vw 46vw at 20% 96%, rgba(228,220,200,0.55), transparent 65%),
-      radial-gradient(36vw 36vw at 88% 92%, rgba(76,107,93,0.10), transparent 60%),
-      var(--paper);
-    animation:driftBg 34s ease-in-out infinite alternate;
-  }
-  @keyframes driftBg{
-    from{ background-position:0 0, 0 0, 0 0, 0 0, 0 0; }
-    to{ background-position:2% 3%, -3% 2%, 1% -2%, -2% -3%, 0 0; }
-  }
-  /* faint grain so the color fields don't look like a flat gradient */
-  body::after{
-    content:'';
-    position:fixed; inset:0; z-index:-1;
+  /* soft paper grain, sits over everything but can't be clicked and is very light */
+  .bg-grain{
+    position:fixed; inset:0; z-index:1; pointer-events:none;
     opacity:0.5;
-    mix-blend-mode:overlay;
-    pointer-events:none;
-    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='matrix' values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.05 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
-  }
-  @media (prefers-reduced-motion: reduce){
-    body::before{ animation:none; }
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='matrix' values='0 0 0 0 0.25  0 0 0 0 0.2  0 0 0 0 0.15  0 0 0 0.16 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
   }
   .wrap{max-width:820px; margin:0 auto; padding:0 24px 100px;}
   a{color:inherit;}
 
   .topbar{
     position:sticky; top:0; z-index:50;
-    background:rgba(243,240,231,0.92);
+    background:rgba(246,242,230,0.72);
     backdrop-filter:blur(8px);
     border-bottom:1px solid var(--line);
   }
@@ -233,6 +219,7 @@
 </style>
 </head>
 <body>
+<div class="bg-grain" aria-hidden="true"></div>
 
 <div class="topbar">
   <div class="topbar-inner">
@@ -294,6 +281,7 @@
               <button class="quiz-opt" data-val="loneliness">Feeling disconnected, even around others</button>
               <button class="quiz-opt" data-val="focus">Can't focus, can't start, everything feels stuck</button>
               <button class="quiz-opt" data-val="medschool">Exam pressure, imposter syndrome, or clinical weight</button>
+              <button class="quiz-opt" data-val="none" style="border-style:dashed;">None of these fit quite right</button>
             </div>
             <div style="text-align:right; margin-top:14px;">
               <button class="primary" id="quizStep0Continue" onclick="advanceQuiz()" disabled>Continue</button>
@@ -412,6 +400,8 @@
         <div class="reframe-step-inner active" data-step="1">
           <label>What's the thought that's stuck?</label>
           <textarea id="r1" placeholder="e.g. &quot;I'm going to fail no matter what I do.&quot;"></textarea>
+          <button class="ghost" style="margin-top:12px;" onclick="reframeSkipToSuggestions()">Not sure how to reframe it? Show me some options</button>
+          <p id="reframeNudge" style="display:none; font-size:13px; color:var(--clay); margin-top:8px;">Write the thought first, then I can suggest some gentler ways to say it.</p>
         </div>
         <div class="reframe-step-inner" data-step="2">
           <label>What's the evidence — for and against it?</label>
@@ -422,8 +412,15 @@
           <textarea id="r3" placeholder="Write it like you'd say it out loud to them."></textarea>
         </div>
         <div class="reframe-step-inner" data-step="4">
-          <label>A more balanced way to put it</label>
-          <textarea id="r4" placeholder="Try rewriting the original thought with a bit more room in it."></textarea>
+          <label>A kinder, truer way to put it</label>
+          <p style="font-size:14px; color:#5a6b64; margin-bottom:12px;">Reframing is hard to do alone, and you don't have to. Tap the one that feels closest, then change the words until they sound like you.</p>
+          <div class="quiz-options" id="reframeSuggestions"></div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; margin:12px 0 6px;">
+            <button class="ghost" id="moreReframes" onclick="loadReframes(true)">Show me different ones</button>
+            <button class="ghost" id="friendReframe" onclick="useFriendWords()" style="display:none;">Start from what I'd tell a friend</button>
+          </div>
+          <p id="reframeSource" style="font-size:12px; color:#8a9791; margin-bottom:12px;"></p>
+          <textarea id="r4" placeholder="Pick one above, or write your own version here."></textarea>
         </div>
         <div class="reframe-step-inner" data-step="5">
           <div class="reframe-summary" id="reframeSummary"></div>
@@ -498,6 +495,15 @@
         </div>
       </div>
       <p style="font-size:12.5px; color:#8a9791; text-align:center; margin-top:10px;">Not a crisis line and not a therapist — if things feel urgent, use the Talk now page instead.</p>
+      <details style="margin-top:14px; text-align:center;" id="learnPanel">
+        <summary style="font-size:12.5px; color:#8a9791; cursor:pointer;">How Haven adapts to you</summary>
+        <div class="card" style="margin-top:10px; text-align:left;">
+          <p id="learnSummary" style="font-size:14px; color:#4a5a54; margin-bottom:10px;"></p>
+          <p style="font-size:12.5px; color:#8a9791; margin-bottom:12px;">This is saved only in this browser, not on any Haven server. When you chat, a short note based on it goes along with your message so replies can fit you better.</p>
+          <label style="display:flex; gap:8px; align-items:center; font-size:14px; margin-bottom:12px;"><input type="checkbox" id="learnToggle" onchange="toggleLearn(this.checked)" checked> Personalise replies to me</label>
+          <button class="ghost" onclick="clearLearn()">Forget what Haven has learned</button>
+        </div>
+      </details>
     </section>
   </div>
 
@@ -750,6 +756,7 @@ function resetReframeToStep1Only(){
   document.querySelectorAll('.reframe-step-inner').forEach(function(s){ s.classList.remove('active'); });
   document.querySelector('.reframe-step-inner[data-step="1"]').classList.add('active');
   rStep = 1;
+  clearReframeSuggestions();
   updateDots();
   document.getElementById('backBtn').style.display = 'none';
   document.getElementById('nextBtn').textContent = 'Next';
@@ -1021,6 +1028,17 @@ document.querySelectorAll('.quiz-opt').forEach(function(btn){
       const arr = quizAnswers[group];
       const idx = arr.indexOf(val);
       if(idx === -1) arr.push(val); else arr.splice(idx, 1);
+      // "None of these" cancels the others, and picking any other option cancels "None of these"
+      if(idx === -1){
+        optionsEl.querySelectorAll('.quiz-opt').forEach(function(b){
+          const isNone = b.dataset.val === 'none';
+          if((val === 'none' && !isNone) || (val !== 'none' && isNone)){
+            b.classList.remove('selected');
+            const j = arr.indexOf(b.dataset.val);
+            if(j !== -1) arr.splice(j, 1);
+          }
+        });
+      }
       const continueBtn = document.getElementById('quizStep0Continue');
       if(continueBtn) continueBtn.disabled = arr.length === 0;
     } else {
@@ -1067,6 +1085,11 @@ function showQuizResult(){
   document.getElementById('quizSteps').style.display = 'none';
   const resultBox = document.getElementById('quizResult');
   resultBox.classList.add('active');
+
+  // remember (privately, on this device) what came up so chat can fit the person better
+  recordLearn(function(L){ topicKeys.forEach(function(k){ L.topics[k] = (L.topics[k] || 0) + 1; }); });
+
+  if(topicKeys.indexOf('none') !== -1){ showNoneResult(duration, need); return; }
 
   const topicTitles = topicKeys.map(function(k){ return topics[k].title.toLowerCase(); });
 
@@ -1129,6 +1152,34 @@ function showQuizResult(){
     return '<div class="result-item" data-idx="' + i + '"><span>' + it.label + '</span><span class="arrow">→</span></div>';
   }).join('');
 
+  document.querySelectorAll('#resultItems .result-item').forEach(function(el,i){
+    el.addEventListener('click', function(){ items[i].action(); });
+  });
+}
+
+function showNoneResult(duration, need){
+  document.getElementById('resultHeadline').textContent = "That's okay. Not everything fits in a box.";
+  document.getElementById('resultSub').textContent = "You don't have to name it to get some relief. Here are a few gentle things that help with almost anything.";
+  const bits = [
+    ["Slow your body down first", "Breathe in for 4, out for 6, a few times. A calmer body makes it easier to work out what's actually going on."],
+    ["Put it into words, messy is fine", "Write a few lines about what today has felt like. It doesn't need to make sense. Naming even a small piece takes some weight off."],
+    ["Think out loud with someone", "Sometimes the label only shows up halfway through talking. You can do that in the chat here, in your own words."]
+  ];
+  document.getElementById('resultSolution').innerHTML = bits.map(function(h){
+    return '<div class="help-box"><h4>' + h[0] + '</h4><p>' + h[1] + '</p></div>';
+  }).join('');
+  const items = [
+    {label:'Tell Haven what\'s going on in your own words', action:function(){ goTo('chat'); }},
+    {label:'Try the breathing or grounding tool', action:function(){ goTo('tools'); }},
+    {label:'Write it out in the journal', action:function(){ goTo('journal'); }},
+    {label:'Browse all the topics', action:function(){ goTo('library'); }}
+  ];
+  if(duration === 'months'){
+    items.push({label:'See who you can talk to if this keeps going', action:function(){ goTo('crisis'); }});
+  }
+  document.getElementById('resultItems').innerHTML = items.map(function(it,i){
+    return '<div class="result-item" data-idx="' + i + '"><span>' + it.label + '</span><span class="arrow">→</span></div>';
+  }).join('');
   document.querySelectorAll('#resultItems .result-item').forEach(function(el,i){
     el.addEventListener('click', function(){ items[i].action(); });
   });
@@ -1210,6 +1261,102 @@ renderJournalEntries();
 // Set this to your deployed Worker's URL, e.g. "https://haven-chat.yourname.workers.dev"
 const CHAT_ENDPOINT = "https://haven-chat.jonathan07dcosta.workers.dev";
 
+/* ---------------- Haven adapts to you (stored only in this browser) ---------------- */
+const LEARN_KEY = 'haven_learn_v1';
+function loadLearn(){
+  try{
+    const L = JSON.parse(localStorage.getItem(LEARN_KEY) || '{}');
+    return { topics:L.topics||{}, liked:L.liked||[], disliked:L.disliked||[], style:L.style||{}, off:!!L.off };
+  }catch(e){ return { topics:{}, liked:[], disliked:[], style:{}, off:false }; }
+}
+function saveLearn(L){ try{ localStorage.setItem(LEARN_KEY, JSON.stringify(L)); }catch(e){} }
+function recordLearn(fn){
+  const L = loadLearn();
+  if(L.off) return;
+  fn(L);
+  saveLearn(L);
+}
+
+const STYLE_CUES = [
+  { key:'listen',    re:/(just listen|only listen|don'?t (fix|solve)|not (looking )?for (advice|solutions)|i just need to (vent|talk))/i, note:'wants to be listened to first, without quick advice' },
+  { key:'practical', re:/(what (should|can) i do|give me (some )?(steps|tips|ideas)|any (tips|advice|suggestions)|how do i (fix|stop|deal))/i, note:'likes practical, concrete steps' },
+  { key:'short',     re:/(too long|shorter|keep it short|tl;?dr|too much text)/i, note:'prefers short replies' },
+  { key:'gentle',    re:/(too (blunt|harsh|clinical|formal)|robotic|like a robot|talk (to me )?like a (person|human|friend))/i, note:'prefers a warmer, more human, less clinical tone' }
+];
+function learnFromMessage(text){
+  STYLE_CUES.forEach(function(c){
+    if(c.re.test(text)){ recordLearn(function(L){ L.style[c.key] = (L.style[c.key] || 0) + 1; }); }
+  });
+}
+
+function buildLearnedContext(){
+  const L = loadLearn();
+  if(L.off) return '';
+  const lines = [];
+  const tops = Object.keys(L.topics).filter(function(k){ return k !== 'none' && topics[k]; })
+    .sort(function(a,b){ return L.topics[b] - L.topics[a]; }).slice(0,3)
+    .map(function(k){ return topics[k].title.toLowerCase(); });
+  if(tops.length) lines.push('Things they have said they struggle with: ' + tops.join(', ') + '.');
+  const notes = STYLE_CUES.filter(function(c){ return L.style[c.key]; }).map(function(c){ return c.note; });
+  if(notes.length) lines.push('How they like to be supported: ' + notes.join('; ') + '.');
+  if(L.liked.length) lines.push('Replies that helped them (match the approach, do not copy): ' + L.liked.slice(-3).map(function(t){ return '"' + t + '"'; }).join(' | '));
+  if(L.disliked.length) lines.push('Replies that did not land for them (avoid this approach): ' + L.disliked.slice(-3).map(function(t){ return '"' + t + '"'; }).join(' | '));
+  if(!lines.length) return '';
+  return 'Private background about this person, learned on their own device. Use it quietly so your replies fit them. Never recite it back or mention it unless they ask.\n' + lines.join('\n');
+}
+
+function addFeedbackRow(replyText){
+  const wrap = document.getElementById('chatMessages');
+  const row = document.createElement('div');
+  row.style.cssText = 'align-self:flex-start; margin-top:-6px; font-size:12.5px; color:#8a9791; display:flex; gap:14px; align-items:center;';
+  row.innerHTML = '<span>Did that help?</span>';
+  function mk(label, good){
+    const b = document.createElement('button');
+    b.textContent = label;
+    b.style.cssText = 'background:none; border:none; padding:0; font:inherit; color:var(--moss-dark); text-decoration:underline; cursor:pointer;';
+    b.onclick = function(){
+      const snippet = replyText.replace(/\s+/g,' ').slice(0,180);
+      recordLearn(function(L){
+        const list = good ? L.liked : L.disliked;
+        list.push(snippet);
+        while(list.length > 6) list.shift();
+      });
+      row.textContent = good ? 'Thanks. Haven will lean into that.' : "Thanks. Haven will try a different approach.";
+      renderLearn();
+    };
+    return b;
+  }
+  row.appendChild(mk('Yes', true));
+  row.appendChild(mk('Not really', false));
+  wrap.appendChild(row);
+  wrap.scrollTop = wrap.scrollHeight;
+}
+
+function renderLearn(){
+  const L = loadLearn();
+  const el = document.getElementById('learnSummary');
+  const tg = document.getElementById('learnToggle');
+  if(!el) return;
+  if(tg) tg.checked = !L.off;
+  if(L.off){ el.textContent = "Personalising is off. Nothing is being saved or shared."; return; }
+  const bits = [];
+  const tops = Object.keys(L.topics).filter(function(k){ return k !== 'none' && topics[k]; })
+    .sort(function(a,b){ return L.topics[b] - L.topics[a]; }).slice(0,3)
+    .map(function(k){ return topics[k].title.toLowerCase(); });
+  if(tops.length) bits.push('Topics you pick most: ' + tops.join(', ') + '.');
+  const notes = STYLE_CUES.filter(function(c){ return L.style[c.key]; }).map(function(c){ return c.note; });
+  if(notes.length) bits.push('You seem to like: ' + notes.join('; ') + '.');
+  if(L.liked.length || L.disliked.length) bits.push('Replies rated: ' + L.liked.length + ' helpful, ' + L.disliked.length + ' not helpful.');
+  el.textContent = bits.length ? bits.join(' ') : "Nothing learned yet. It builds up as you use the quiz and rate replies.";
+}
+function clearLearn(){
+  try{ const off = loadLearn().off; localStorage.setItem(LEARN_KEY, JSON.stringify({ off:off })); }catch(e){}
+  renderLearn();
+}
+function toggleLearn(on){
+  const L = loadLearn(); L.off = !on; saveLearn(L); renderLearn();
+}
+
 const CRISIS_WORDS = ["suicide","kill myself","end my life","want to die","hurt myself","self harm","self-harm"];
 let chatHistory = [];
 
@@ -1250,6 +1397,8 @@ async function sendChatMessage(){
     return;
   }
 
+  learnFromMessage(text);
+
   appendChatBubble('…', 'model');
   const wrap = document.getElementById('chatMessages');
   const placeholder = wrap.lastChild;
@@ -1258,12 +1407,16 @@ async function sendChatMessage(){
     const res = await fetch(CHAT_ENDPOINT, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ message: text, history: chatHistory })
+      body: JSON.stringify({ message: text, history: (function(){
+        const ctx = buildLearnedContext();
+        return ctx ? [{ role:'user', text:ctx }, { role:'model', text:'Understood. I will keep that in mind quietly.' }].concat(chatHistory) : chatHistory;
+      })() })
     });
     const data = await res.json();
     placeholder.remove();
     const reply = data.reply || "Sorry, something went wrong reaching the assistant.";
     appendChatBubble(reply, 'model');
+    if(data.reply) addFeedbackRow(reply);
     chatHistory.push({ role: 'user', text: text });
     chatHistory.push({ role: 'model', text: reply });
   } catch(e){
@@ -1271,6 +1424,8 @@ async function sendChatMessage(){
     appendChatBubble("Couldn't reach the chat backend — check the CHAT_ENDPOINT setting.", 'model');
   }
 }
+
+renderLearn();
 
 if(!CHAT_ENDPOINT){
   const notice = document.getElementById('chatSetupNotice');
@@ -1406,6 +1561,7 @@ function reframeNext(){
   updateDots();
   document.getElementById('backBtn').style.display = rStep > 1 ? 'inline-block' : 'none';
   document.getElementById('nextBtn').textContent = rStep === rTotal ? 'Done' : (rStep === rTotal - 1 ? 'See it together' : 'Next');
+  if(rStep === 4) loadReframes(false);
   if(rStep === rTotal){
     document.getElementById('nextBtn').onclick = resetReframe;
   }
@@ -1426,10 +1582,164 @@ function resetReframe(){
   rStep = 1;
   document.querySelector('.reframe-step-inner[data-step="1"]').classList.add('active');
   ['r1','r2','r3','r4'].forEach(function(id){ document.getElementById(id).value=''; });
+  clearReframeSuggestions();
   updateDots();
   document.getElementById('backBtn').style.display = 'none';
   document.getElementById('nextBtn').textContent = 'Next';
   document.getElementById('nextBtn').onclick = reframeNext;
+}
+
+/* ---------------- Suggested reframes (AI first, built-in fallback) ---------------- */
+let reframeReq = 0, reframeOffset = 0, reframeShown = [];
+
+function clearReframeSuggestions(){
+  reframeReq++; reframeOffset = 0; reframeShown = [];
+  const box = document.getElementById('reframeSuggestions');
+  if(box) box.innerHTML = '';
+  const src = document.getElementById('reframeSource');
+  if(src) src.textContent = '';
+}
+
+function reframeSkipToSuggestions(){
+  const thought = document.getElementById('r1').value.trim();
+  const nudge = document.getElementById('reframeNudge');
+  if(!thought){ nudge.style.display = 'block'; document.getElementById('r1').focus(); return; }
+  nudge.style.display = 'none';
+  document.querySelector('.reframe-step-inner[data-step="' + rStep + '"]').classList.remove('active');
+  rStep = 4;
+  document.querySelector('.reframe-step-inner[data-step="4"]').classList.add('active');
+  updateDots();
+  document.getElementById('backBtn').style.display = 'inline-block';
+  document.getElementById('nextBtn').textContent = 'See it together';
+  loadReframes(false);
+}
+
+function useFriendWords(){
+  const f = document.getElementById('r3').value.trim();
+  if(f){ document.getElementById('r4').value = f; document.getElementById('r4').focus(); }
+}
+
+const REFRAME_RULES = [
+  { re:/\b(always|never|everyone|no one|nobody|nothing|everything|no matter|completely|totally)\b/i,
+    text:"It feels like this is true every single time, but that's the heavy feeling talking. There are exceptions, even if I can't see them right now." },
+  { re:/(fail|ruin|disaster|worst|can'?t (cope|handle|do this)|end of (it|everything)|going to lose)/i,
+    text:"I'm picturing the worst outcome. The most likely outcome is somewhere in the middle, and I only have to handle the next small step." },
+  { re:/\bI('?m| am) (a |an |such a |so |just )?(failure|loser|idiot|stupid|worthless|useless|burden|pathetic|dumb|not good enough|a mess)\b/i,
+    text:"One bad stretch doesn't define me. I'm a person having a hard time, and that is not the same as being a failure." },
+  { re:/(they|everyone|people|he|she) (all )?(think|hate|judge|see me|talk about)/i,
+    text:"I can't actually know what they're thinking. I'm filling in the blank with my worst fear, and the truth is probably kinder." },
+  { re:/\b(should|must|have to|ought to)\b/i,
+    text:"I'm holding myself to a standard I wouldn't hold a friend to. Doing what I can today is enough." },
+  { re:/(never get better|no point|hopeless|nothing will change|give up)/i,
+    text:"It feels like this will never change, but a feeling this heavy is often exhaustion talking. I don't have to solve all of it today.", heavy:true }
+];
+const REFRAME_GENERIC = [
+  "This is a thought, not a fact. It feels true because I'm stressed, and a calmer version of me might see it differently.",
+  "I can hold both: this is really hard, and I've gotten through hard things before.",
+  "What I'm feeling makes sense, and it doesn't have to be the whole story.",
+  "I don't need to be certain about the future to take one small, kind step right now.",
+  "If a friend told me this, I'd listen without agreeing it's the full truth. I can give myself the same patience."
+];
+
+function localReframes(thought){
+  const pool = [];
+  let heavy = false;
+  REFRAME_RULES.forEach(function(r){ if(r.re.test(thought)){ pool.push(r.text); if(r.heavy) heavy = true; } });
+  REFRAME_GENERIC.forEach(function(g){ pool.push(g); });
+  const out = [];
+  for(let i = 0; i < 3; i++) out.push(pool[(reframeOffset + i) % pool.length]);
+  return { list: out, heavy: heavy };
+}
+
+function parseReframeLines(text){
+  return String(text || '').split(/\n+/).map(function(l){
+    return l.replace(/^\s*(?:[-*•]|\d+[.)])\s*/, '').replace(/^["“‘']+|["”’']+$/g, '').trim();
+  }).filter(function(l){
+    return l.length >= 20 && l.length <= 300 && !/:\s*$/.test(l) && !/^(here|sure|of course|these|certainly|okay)/i.test(l);
+  }).slice(0, 3);
+}
+
+async function aiReframes(thought, evidence, friend){
+  if(!CHAT_ENDPOINT) return null;
+  const msg =
+    'You are helping someone reframe a hard thought, in a warm CBT style. ' +
+    'Their thought: "' + thought + '"\n' +
+    (evidence ? 'Evidence they gave: "' + evidence + '"\n' : '') +
+    (friend ? 'What they would tell a friend: "' + friend + '"\n' : '') +
+    'Write 3 different, more balanced ways for THEM to say this thought to themselves, in first person ("I..."). ' +
+    'Each is 1-2 short sentences, realistic and kind, never fake-positive, never denying how they feel, no clinical jargon. ' +
+    (reframeShown.length ? 'Do not repeat or closely echo these: ' + reframeShown.map(function(t){ return '"' + t + '"'; }).join(' ') + ' ' : '') +
+    'Output exactly 3 lines, one per line, with no numbering, no quotes and no other text.';
+  const ctrl = new AbortController();
+  const t = setTimeout(function(){ ctrl.abort(); }, 9000);
+  try{
+    const res = await fetch(CHAT_ENDPOINT, {
+      method:'POST', headers:{ 'Content-Type':'application/json' }, signal: ctrl.signal,
+      body: JSON.stringify({ message: msg, history: [] })
+    });
+    const data = await res.json();
+    const lines = parseReframeLines(data.reply);
+    return lines.length >= 2 ? lines : null;
+  }catch(e){ return null; }
+  finally{ clearTimeout(t); }
+}
+
+async function loadReframes(more){
+  const box = document.getElementById('reframeSuggestions');
+  const src = document.getElementById('reframeSource');
+  const moreBtn = document.getElementById('moreReframes');
+  const thought = document.getElementById('r1').value.trim();
+  const evidence = document.getElementById('r2').value.trim();
+  const friend = document.getElementById('r3').value.trim();
+  document.getElementById('friendReframe').style.display = friend ? 'inline-block' : 'none';
+  const myReq = ++reframeReq;
+  if(more) reframeOffset += 3;
+
+  const lower = thought.toLowerCase();
+  if(CRISIS_WORDS.some(function(w){ return lower.indexOf(w) !== -1; })){
+    box.innerHTML = '<div class="help-box"><h4>This sounds really heavy</h4><p>A reframe isn\'t what you need right now. Please use the Talk now page, where there are people you can reach tonight.</p></div>';
+    moreBtn.style.display = 'none'; src.textContent = '';
+    return;
+  }
+  moreBtn.style.display = 'inline-block';
+  if(!thought){
+    box.innerHTML = '<p style="font-size:14px; color:#5a6b64;">Go back and write the thought first, then I can suggest some gentler ways to say it.</p>';
+    return;
+  }
+
+  box.innerHTML = '<p style="font-size:14px; color:#5a6b64;">Thinking of some gentler ways to say this…</p>';
+  moreBtn.disabled = true; src.textContent = '';
+
+  let list = await aiReframes(thought, evidence, friend);
+  let fromAI = !!list, heavy = false;
+  if(!list){ const l = localReframes(thought); list = l.list; heavy = l.heavy; }
+  if(myReq !== reframeReq) return;   // user moved on
+
+  moreBtn.disabled = false;
+  box.innerHTML = '';
+  list.forEach(function(text){
+    reframeShown.push(text);
+    const b = document.createElement('button');
+    b.className = 'quiz-opt';
+    b.style.width = '100%';
+    b.textContent = text;
+    b.onclick = function(){
+      box.querySelectorAll('.quiz-opt').forEach(function(x){ x.classList.remove('selected'); });
+      b.classList.add('selected');
+      const ta = document.getElementById('r4');
+      ta.value = text; ta.focus();
+    };
+    box.appendChild(b);
+  });
+  if(heavy){
+    const p = document.createElement('p');
+    p.style.cssText = 'font-size:13px; color:#5a6b64; margin-top:4px;';
+    p.innerHTML = 'If it feels like this a lot, you deserve real support. <a href="#" onclick="goTo(\'crisis\'); return false;" style="color:var(--moss-dark);">See who to talk to</a>.';
+    box.appendChild(p);
+  }
+  src.textContent = fromAI
+    ? 'Written by the same AI as the chat, so your thought is sent to it to write these.'
+    : 'Quick suggestions built into Haven. Nothing left your device.';
 }
 
 function escapeHtml(str){
