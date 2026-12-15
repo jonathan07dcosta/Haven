@@ -4,6 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Haven — support that fits what you're going through</title>
+<script>
+(function(){try{var c=JSON.parse(localStorage.getItem('haven_comforts')||'{}');var n=c.night;
+if(n===undefined&&window.matchMedia){n=window.matchMedia('(prefers-color-scheme: dark)').matches;}
+if(n)document.documentElement.setAttribute('data-theme','night');
+if(c.size)document.documentElement.setAttribute('data-size',c.size);}catch(e){}})();
+</script>
 <style>
   :root{
     --ink: #223330;
@@ -14,6 +20,7 @@
     --sand: #E4DCC8;
     --line: rgba(34,51,48,0.14);
     --white: #FCFBF7;
+    --soft: #5a6b64; --mute: #8a9791; --mid: #4a5a54; --mute2: #7a8a83; --mid2: #3d4e48; --mute3: #9aa8a1; --hover: #dcd2b8;
     --font-display: 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
     --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   }
@@ -77,7 +84,7 @@
   header.hero{padding:52px 0 36px;}
   .eyebrow{font-size:12.5px; letter-spacing:0.14em; text-transform:uppercase; color:var(--moss); font-weight:600; margin-bottom:14px;}
   h1{font-family:var(--font-display); font-weight:normal; font-size:clamp(32px,6.5vw,50px); color:var(--moss-dark); line-height:1.08; letter-spacing:-0.01em;}
-  header.hero p{max-width:520px; margin-top:16px; font-size:16.5px; color:#4a5a54;}
+  header.hero p{max-width:520px; margin-top:16px; font-size:16.5px; color:var(--mid);}
   .hero-actions{display:flex; gap:10px; margin-top:26px; flex-wrap:wrap;}
 
   button.primary{
@@ -111,7 +118,7 @@
   .topic-tile:hover{border-color:var(--moss); transform:translateY(-1px);}
   .topic-tile .tag{font-size:11.5px; text-transform:uppercase; letter-spacing:0.06em; color:var(--clay); font-weight:600;}
   .topic-tile h3{margin-top:6px; margin-bottom:5px;}
-  .topic-tile p{font-size:13.5px; color:#5a6b64;}
+  .topic-tile p{font-size:13.5px; color:var(--soft);}
 
   .quiz-card{background:var(--white); border:1px solid var(--line); border-radius:20px; padding:32px 28px;}
   .quiz-step{display:none;}
@@ -135,14 +142,14 @@
     display:flex; justify-content:space-between; align-items:center;
     background:var(--sand); border-radius:14px; padding:16px 18px; margin-bottom:10px; cursor:pointer;
   }
-  .result-item:hover{background:#dcd2b8;}
+  .result-item:hover{background:var(--hover);}
   .result-item span.arrow{color:var(--moss-dark); font-size:18px;}
 
   .breathe-stage{position:relative; width:200px; height:200px; margin:0 auto 24px; display:flex; align-items:center; justify-content:center;}
   .breathe-ring{position:absolute; inset:0; border-radius:50%; border:1px solid var(--line);}
   .breathe-circle{width:84px; height:84px; border-radius:50%; background:radial-gradient(circle at 35% 30%, #6C8B7C, var(--moss-dark)); transition:transform 4s ease-in-out; box-shadow:0 8px 30px rgba(76,107,93,0.35);}
   .breathe-word{font-family:var(--font-display); font-size:18px; color:var(--moss-dark); min-height:26px; margin-bottom:6px; text-align:center;}
-  .breathe-sub{font-size:13px; color:#7a8a83; margin-bottom:18px; text-align:center;}
+  .breathe-sub{font-size:13px; color:var(--mute2); margin-bottom:18px; text-align:center;}
 
   .reframe-step-inner{display:none;}
   .reframe-step-inner.active{display:block; animation:fadeIn 0.35s ease;}
@@ -172,14 +179,14 @@
   .pill{font-size:12.5px; background:var(--sand); color:var(--moss-dark); padding:5px 13px; border-radius:100px;}
   .detail-block{margin-bottom:28px;}
   .detail-block ul{padding-left:20px; margin-top:8px;}
-  .detail-block li{margin-bottom:8px; font-size:15px; color:#3d4e48;}
-  .detail-block p{font-size:15px; color:#3d4e48;}
+  .detail-block li{margin-bottom:8px; font-size:15px; color:var(--mid2);}
+  .detail-block p{font-size:15px; color:var(--mid2);}
   .help-box{
     background:var(--white); border:1px solid var(--line); border-left:3px solid var(--moss);
     border-radius:0 14px 14px 0; padding:16px 20px; margin-bottom:12px;
   }
   .help-box h4{font-family:var(--font-display); font-weight:normal; font-size:15.5px; color:var(--moss-dark); margin-bottom:4px;}
-  .help-box p{font-size:14px; color:#4a5a54;}
+  .help-box p{font-size:14px; color:var(--mid);}
 
   .crisis-card{background:var(--moss-dark); color:var(--white); border-radius:20px; padding:32px 28px;}
   .crisis-card h2{color:var(--white);}
@@ -191,7 +198,7 @@
   .resource-contact{font-family:var(--font-display); font-size:17px; color:#F0DCC8; white-space:nowrap;}
   .crisis-note{font-size:13.5px; color:#B9C8C0; margin-top:18px; line-height:1.6;}
 
-  footer{text-align:center; font-size:13px; color:#8a9791; margin-top:50px;}  #page-tools h3{font-size:22px;}
+  footer{text-align:center; font-size:13px; color:var(--mute); margin-top:50px;}  #page-tools h3{font-size:22px;}
   #page-tools p{font-size:16.5px;}
   #page-tools .breathe-word{font-size:21px;}
   #page-tools .breathe-sub{font-size:15.5px;}
@@ -212,10 +219,65 @@
   .journal-entry-date{font-family:var(--font-display); font-style:italic; color:var(--clay); font-size:13px; margin-bottom:6px;}
   .journal-entry-text{font-size:15px; color:var(--ink); white-space:pre-wrap; line-height:1.6;}
   .journal-entry-delete{
-    background:none; border:none; color:#9aa8a1; font-size:12.5px; cursor:pointer; margin-top:8px; padding:0;
+    background:none; border:none; color:var(--mute3); font-size:12.5px; cursor:pointer; margin-top:8px; padding:0;
   }
   .journal-entry-delete:hover{color:var(--clay);}
-  .journal-empty{font-size:14.5px; color:#8a9791; text-align:center; padding:20px 0;}
+  .journal-empty{font-size:14.5px; color:var(--mute); text-align:center; padding:20px 0;}
+
+  /* ---------- night mode ---------- */
+  html[data-theme="night"]{
+    color-scheme:dark;
+    --ink:#E6E9E4; --paper:#17221F; --moss:#7FA895; --moss-dark:#A9CDBB; --clay:#E08A6B; --sand:#26332E;
+    --line:rgba(230,233,228,0.16); --white:#1F2D29;
+    --soft:#AEBDB6; --mute:#8FA098; --mid:#C6D2CC; --mute2:#8FA098; --mid2:#D3DDD7; --mute3:#7F8F88; --hover:#2C3B36;
+  }
+  html[data-theme="night"] body{
+    background-color:#0F1815;
+    background-image:
+      radial-gradient(ellipse 60% 50% at 8% 4%,   rgba(76,107,93,0.40), transparent 70%),
+      radial-gradient(ellipse 55% 45% at 96% 12%, rgba(120,70,55,0.28), transparent 70%),
+      radial-gradient(ellipse 70% 55% at 4% 100%, rgba(60,70,55,0.45), transparent 70%),
+      radial-gradient(ellipse 60% 50% at 100% 96%, rgba(76,107,93,0.28), transparent 70%),
+      linear-gradient(180deg, #131E1B 0%, #0D1512 100%);
+  }
+  html[data-theme="night"] .topbar{background:rgba(19,30,27,0.80);}
+  html[data-theme="night"] .crisis-card{background:#2A4136; color:#F3F0E7;}
+  html[data-theme="night"] .crisis-card h2{color:#F3F0E7;}
+  html[data-theme="night"] .bg-grain{opacity:0.25;}
+  html[data-theme="night"] button.primary,
+  html[data-theme="night"] .topnav button.active,
+  html[data-theme="night"] .quiz-opt.selected{color:#10201A;}
+
+  /* ---------- bigger text ---------- */
+  html[data-size="large"] body{zoom:1.15; min-height:calc(100vh / 1.15);}
+  html[data-size="xl"] body{zoom:1.3; min-height:calc(100vh / 1.3);}
+
+  /* ---------- quiet comforts in the top bar ---------- */
+  .topbar-right{display:flex; align-items:center; gap:6px; flex-wrap:wrap;}
+  .topbar-tools{display:flex; align-items:center; gap:2px;}
+  .icon-btn{
+    background:none; border:none; color:var(--moss-dark); width:34px; height:34px; border-radius:50%;
+    display:inline-flex; align-items:center; justify-content:center; cursor:pointer; padding:0;
+    transition:background 0.15s ease; font-family:var(--font-display);
+  }
+  .icon-btn:hover{background:var(--white);}
+  .icon-btn svg{width:18px; height:18px; stroke:currentColor; fill:none; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round;}
+  html[data-theme="night"] .ico-moon{display:none;}
+  html:not([data-theme="night"]) .ico-sun{display:none;}
+  #soundNow{display:none;}
+  #soundNow.show{display:inline-flex;}
+  @media(max-width:640px){
+    .topbar-right{display:contents;}
+    .logo{order:1;}
+    .topbar-tools{order:2; margin-left:auto;}
+    .topnav{order:3; width:100%;}
+  }
+  .ghost.on{background:var(--moss-dark); color:var(--white); border-color:var(--moss-dark);}
+  html[data-theme="night"] .ghost.on{color:#10201A;}
+  .sound-grid{display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 16px;}
+  .sound-grid .ghost, .sleep-chips .ghost{padding:8px 14px; font-size:13.5px;}
+  .sleep-chips{display:flex; gap:6px; flex-wrap:wrap; align-items:center;}
+  #sndVol{width:100%; accent-color:var(--moss);}
 </style>
 </head>
 <body>
@@ -224,6 +286,7 @@
 <div class="topbar">
   <div class="topbar-inner">
     <div class="logo" onclick="goTo('home')">Haven</div>
+    <div class="topbar-right">
     <div class="topnav">
       <button data-page="home" onclick="goTo('home')" class="active">Home</button>
       <button data-page="quiz" onclick="goTo('quiz')">Find what helps</button>
@@ -232,6 +295,15 @@
       <button data-page="journal" onclick="goTo('journal')">Journal</button>
       <button data-page="crisis" onclick="goTo('crisis')">Talk now</button>
       <button data-page="chat" onclick="goTo('chat')">Chat</button>
+    </div>
+    <div class="topbar-tools">
+      <button class="icon-btn" id="soundNow" onclick="playSound('')" aria-label="Sound is playing. Tap to stop" title="Sound is playing. Tap to stop"><svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg></button>
+      <button class="icon-btn" id="sizeBtn" onclick="cycleTextSize()" aria-label="Text size" title="Text size"><span class="aa"><span style="font-size:12px;">A</span><span style="font-size:18px; font-weight:500;">a</span></span></button>
+      <button class="icon-btn" id="themeBtn" onclick="toggleNight()" aria-label="Switch to night mode" title="Switch to night mode">
+        <svg class="ico-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg class="ico-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+      </button>
+    </div>
     </div>
   </div>
 </div>
@@ -310,10 +382,10 @@
 
         <div class="quiz-result" id="quizResult">
           <h3 id="resultHeadline">Here's what might help</h3>
-          <p style="font-size:14px; color:#5a6b64; margin-bottom:18px;" id="resultSub"></p>
+          <p style="font-size:14px; color:var(--soft); margin-bottom:18px;" id="resultSub"></p>
           <div id="resultSolution"></div>
           <div id="resultItems"></div>
-          <p style="font-size:12.5px; color:#8a9791; margin-top:16px;">These ideas can help in the moment. They don't replace support from a person you trust or a professional, especially if this keeps coming back.</p>
+          <p style="font-size:12.5px; color:var(--mute); margin-top:16px;">These ideas can help in the moment. They don't replace support from a person you trust or a professional, especially if this keeps coming back.</p>
           <button class="ghost" style="margin-top:14px;" onclick="restartQuiz()">Start over</button>
         </div>
       </div>
@@ -385,7 +457,7 @@
 
         <div class="card">
           <h3>Ground yourself</h3>
-          <p style="font-size:14px; color:#5a6b64; margin-bottom:14px;">Notice, one at a time:</p>
+          <p style="font-size:14px; color:var(--soft); margin-bottom:14px;">Notice, one at a time:</p>
           <div style="display:flex; flex-direction:column; gap:10px;">
             <div><strong style="color:var(--clay); font-family:var(--font-display); font-style:italic;">5</strong> things you can see</div>
             <div><strong style="color:var(--clay); font-family:var(--font-display); font-style:italic;">4</strong> things you can touch</div>
@@ -394,6 +466,22 @@
             <div><strong style="color:var(--clay); font-family:var(--font-display); font-style:italic;">1</strong> thing you can taste, or are grateful for</div>
           </div>
         </div>
+      </div>
+
+      <div class="card" style="margin-top:18px;">
+        <h3>Soft sounds</h3>
+        <p style="font-size:14px; color:var(--soft);">Something gentle in the background while you breathe, write or rest. It keeps playing as you move around Haven.</p>
+        <div class="sound-grid" id="soundGrid"></div>
+        <label style="font-size:12.5px; color:var(--mute); display:block; margin-bottom:6px;">Volume</label>
+        <input type="range" id="sndVol" min="5" max="100" value="40" aria-label="Volume" oninput="setVolume(this.value)">
+        <div class="sleep-chips" id="sleepChips" style="margin-top:14px;">
+          <span style="font-size:12.5px; color:var(--mute); margin-right:4px;">Stop after</span>
+          <button class="ghost" data-min="0" onclick="setSleep(0)">Never</button>
+          <button class="ghost" data-min="15" onclick="setSleep(15)">15 min</button>
+          <button class="ghost" data-min="30" onclick="setSleep(30)">30 min</button>
+          <button class="ghost" data-min="60" onclick="setSleep(60)">1 hour</button>
+        </div>
+        <p id="sndNote" style="font-size:12.5px; color:var(--mute); margin-top:10px;"></p>
       </div>
 
       <div class="card" style="margin-top:18px;">
@@ -414,15 +502,15 @@
         </div>
         <div class="reframe-step-inner" data-step="4">
           <label>A kinder, truer way to put it</label>
-          <p style="font-size:14px; color:#5a6b64; margin-bottom:12px;">Reframing is hard to do alone, and you don't have to. Tap the one that feels closest, then change the words until they sound like you.</p>
+          <p style="font-size:14px; color:var(--soft); margin-bottom:12px;">Reframing is hard to do alone, and you don't have to. Tap the one that feels closest, then change the words until they sound like you.</p>
           <div class="quiz-options" id="reframeSuggestions"></div>
           <div style="display:flex; gap:10px; flex-wrap:wrap; margin:12px 0 6px;">
             <button class="ghost" id="moreReframes" onclick="loadReframes(true)">Show me different ones</button>
             <button class="ghost" id="friendReframe" onclick="useFriendWords()" style="display:none;">Start from what I'd tell a friend</button>
           </div>
-          <p id="reframeSource" style="font-size:12px; color:#8a9791; margin-bottom:12px;"></p>
+          <p id="reframeSource" style="font-size:12px; color:var(--mute); margin-bottom:12px;"></p>
           <textarea id="r4" placeholder="Pick one above, or write your own version here."></textarea>
-          <p style="font-size:12.5px; color:#8a9791; margin-top:10px;">Reframing can help in the moment. It doesn't replace talking to someone you trust or a professional.</p>
+          <p style="font-size:12.5px; color:var(--mute); margin-top:10px;">Reframing can help in the moment. It doesn't replace talking to someone you trust or a professional.</p>
         </div>
         <div class="reframe-step-inner" data-step="5">
           <div class="reframe-summary" id="reframeSummary"></div>
@@ -455,7 +543,7 @@
         </div>
       </div>
       <div id="journalEntries"></div>
-      <p style="font-size:12.5px; color:#8a9791; text-align:center; margin-top:8px;">Entries are saved only in this browser, on this device — nothing is sent anywhere.</p>
+      <p style="font-size:12.5px; color:var(--mute); text-align:center; margin-top:8px;">Entries are saved only in this browser, on this device — nothing is sent anywhere.</p>
     </section>
   </div>
 
@@ -473,7 +561,7 @@
 
       <div class="card" style="margin-top:16px;">
         <h3>Don't see your country?</h3>
-        <p style="font-size:14.5px; color:#4a5a54; margin-bottom:10px;">Find A Helpline and the International Association for Suicide Prevention both maintain directories covering 100+ countries.</p>
+        <p style="font-size:14.5px; color:var(--mid); margin-bottom:10px;">Find A Helpline and the International Association for Suicide Prevention both maintain directories covering 100+ countries.</p>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <a href="https://findahelpline.com" target="_blank" rel="noopener" class="ghost" style="text-decoration:none; display:inline-block;">findahelpline.com</a>
           <a href="https://www.iasp.info/resources/Crisis_Centres/" target="_blank" rel="noopener" class="ghost" style="text-decoration:none; display:inline-block;">iasp.info crisis centres</a>
@@ -487,21 +575,25 @@
       <div class="section-label">Talk it through</div>
       <h2>Chat</h2>
       <div class="card" id="chatSetupNotice" style="margin-bottom:16px; display:none;">
-        <p style="font-size:14.5px; color:#4a5a54;">This isn't connected to a backend yet. Deploy the included Cloudflare Worker, then set <code>CHAT_ENDPOINT</code> near the bottom of this file's script to your Worker's URL.</p>
+        <p style="font-size:14.5px; color:var(--mid);">This isn't connected to a backend yet. Deploy the included Cloudflare Worker, then set <code>CHAT_ENDPOINT</code> near the bottom of this file's script to your Worker's URL.</p>
       </div>
       <div class="card" style="padding:0; overflow:hidden;">
         <div id="chatMessages" style="max-height:420px; min-height:260px; overflow-y:auto; padding:22px; display:flex; flex-direction:column; gap:14px;"></div>
+        <div style="border-top:1px solid var(--line); padding:10px 18px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+          <button class="ghost" id="ventBtn" onclick="toggleVent()" style="padding:7px 14px; font-size:13px;">Vent mode: off</button>
+          <span id="ventHint" style="font-size:12.5px; color:var(--mute);">Turn on if you just want to be heard, with no advice.</span>
+        </div>
         <div style="border-top:1px solid var(--line); padding:16px 18px; display:flex; gap:10px;">
           <input id="chatInput" placeholder="Type a message..." style="flex:1; border:1px solid var(--line); background:var(--paper); border-radius:100px; padding:11px 18px; font-family:var(--font-body); font-size:15px; color:var(--ink);" onkeydown="if(event.key==='Enter'){sendChatMessage();}">
           <button class="primary" onclick="sendChatMessage()">Send</button>
         </div>
       </div>
-      <p style="font-size:12.5px; color:#8a9791; text-align:center; margin-top:10px;">Not a crisis line and not a therapist — if things feel urgent, use the Talk now page instead.</p>
+      <p style="font-size:12.5px; color:var(--mute); text-align:center; margin-top:10px;">Not a crisis line and not a therapist — if things feel urgent, use the Talk now page instead.</p>
       <details style="margin-top:14px; text-align:center;" id="learnPanel">
-        <summary style="font-size:12.5px; color:#8a9791; cursor:pointer;">How Haven adapts to you</summary>
+        <summary style="font-size:12.5px; color:var(--mute); cursor:pointer;">How Haven adapts to you</summary>
         <div class="card" style="margin-top:10px; text-align:left;">
-          <p id="learnSummary" style="font-size:14px; color:#4a5a54; margin-bottom:10px;"></p>
-          <p style="font-size:12.5px; color:#8a9791; margin-bottom:12px;">This is saved only in this browser, not on any Haven server. When you chat, a short note based on it goes along with your message so replies can fit you better.</p>
+          <p id="learnSummary" style="font-size:14px; color:var(--mid); margin-bottom:10px;"></p>
+          <p style="font-size:12.5px; color:var(--mute); margin-bottom:12px;">This is saved only in this browser, not on any Haven server. When you chat, a short note based on it goes along with your message so replies can fit you better.</p>
           <label style="display:flex; gap:8px; align-items:center; font-size:14px; margin-bottom:12px;"><input type="checkbox" id="learnToggle" onchange="toggleLearn(this.checked)" checked> Personalise replies to me</label>
           <button class="ghost" onclick="clearLearn()">Forget what Haven has learned</button>
         </div>
@@ -511,7 +603,7 @@
 
 
   <footer>
-    <p style="max-width:560px; margin:0 auto 10px; line-height:1.6;"><strong style="color:#5a6b64;">Haven is a self-help companion. It does not replace a doctor, a therapist, or emergency services.</strong> If you are in danger or thinking of hurting yourself, call your local emergency number or <a href="#" onclick="goTo('crisis'); return false;" style="color:var(--moss-dark);">open Talk now</a>.</p>
+    <p style="max-width:560px; margin:0 auto 10px; line-height:1.6;"><strong style="color:var(--soft);">Haven is a self-help companion. It does not replace a doctor, a therapist, or emergency services.</strong> If you are in danger or thinking of hurting yourself, call your local emergency number or <a href="#" onclick="goTo('crisis'); return false;" style="color:var(--moss-dark);">open Talk now</a>.</p>
     <p>Haven has no accounts. Anything saved, like your journal, stays in this browser.</p>
   </footer>
 </div>
@@ -775,70 +867,70 @@ function renderDetailTool(t){
   if(key === 'breathing'){
     box.innerHTML =
       '<h3>Slow your breathing</h3>' +
-      '<p style="font-size:14px;color:#5a6b64;margin-bottom:14px;">A few rounds of slow breathing can take the edge off before anything else helps.</p>' +
+      '<p style="font-size:14px;color:var(--soft);margin-bottom:14px;">A few rounds of slow breathing can take the edge off before anything else helps.</p>' +
       '<button class="primary" onclick="goTo(\'tools\')">Open the breathing tool</button>';
   } else if(key === 'reframe'){
     box.innerHTML =
       '<h3>Reframe this thought</h3>' +
-      '<p style="font-size:14px;color:#5a6b64;margin-bottom:14px;">Start from a common version of this thought and work through it step by step.</p>' +
+      '<p style="font-size:14px;color:var(--soft);margin-bottom:14px;">Start from a common version of this thought and work through it step by step.</p>' +
       '<button class="primary" onclick="goToReframeWithStarter()">Start reframing</button>';
   } else if(key === 'cooldown'){
     box.innerHTML =
       '<h3>60-second cooldown</h3>' +
-      '<p style="font-size:14px;color:#5a6b64;margin-bottom:14px;">The physical spike of anger fades fast if you don\u2019t feed it. Just watch this run down.</p>' +
+      '<p style="font-size:14px;color:var(--soft);margin-bottom:14px;">The physical spike of anger fades fast if you don\u2019t feed it. Just watch this run down.</p>' +
       '<div id="cooldownDisplay" style="font-family:var(--font-display);font-size:40px;color:var(--moss-dark);text-align:center;margin:10px 0;">60</div>' +
       '<div style="text-align:center;"><button class="primary" id="cooldownBtn" onclick="startCooldown()">Start cooldown</button></div>';
   } else if(key === 'paced'){
     box.innerHTML =
       '<h3>Paced breathing (4-7-8)</h3>' +
-      '<p style="font-size:14px;color:#5a6b64;margin-bottom:14px;">Inhale 4, hold 7, exhale 8. This ratio specifically helps interrupt a panic spiral.</p>' +
+      '<p style="font-size:14px;color:var(--soft);margin-bottom:14px;">Inhale 4, hold 7, exhale 8. This ratio specifically helps interrupt a panic spiral.</p>' +
       '<div class="breathe-word" id="pacedWord" style="text-align:center;">Ready</div>' +
       '<div style="text-align:center;"><button class="primary" id="pacedBtn" onclick="togglePaced()">Begin</button></div>';
   } else if(key === 'strengths'){
     box.innerHTML =
       '<h3>Strengths flip</h3>' +
-      '<p style="font-size:14px;color:#5a6b64;margin-bottom:14px;">Write one harsh thought about yourself, then one true, kinder counterpoint.</p>' +
+      '<p style="font-size:14px;color:var(--soft);margin-bottom:14px;">Write one harsh thought about yourself, then one true, kinder counterpoint.</p>' +
       '<textarea id="strengthCritic" placeholder="What the inner critic says..." style="width:100%;min-height:60px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px;font-family:var(--font-body);font-size:14.5px;margin-bottom:10px;"></textarea>' +
       '<textarea id="strengthCounter" placeholder="A kinder, truer counterpoint..." style="width:100%;min-height:60px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px;font-family:var(--font-body);font-size:14.5px;"></textarea>';
   } else if(key === 'script'){
     box.innerHTML =
       '<h3>Conversation starter</h3>' +
-      '<p style="font-size:14px;color:#5a6b64;margin-bottom:14px;">Tap for a low-pressure opener you can use in your next social moment.</p>' +
+      '<p style="font-size:14px;color:var(--soft);margin-bottom:14px;">Tap for a low-pressure opener you can use in your next social moment.</p>' +
       '<div id="scriptOutput" style="background:var(--paper);border-radius:12px;padding:14px;font-family:var(--font-display);font-style:italic;color:var(--moss-dark);margin-bottom:12px;min-height:20px;">Tap below to get one</div>' +
       '<button class="primary" onclick="generateScript()">Give me a line</button>';
   } else if(key === 'reachout'){
     box.innerHTML =
       '<h3>Reach-out prompt</h3>' +
-      '<p style="font-size:14px;color:#5a6b64;margin-bottom:14px;">A low-effort message you could send to one person today.</p>' +
+      '<p style="font-size:14px;color:var(--soft);margin-bottom:14px;">A low-effort message you could send to one person today.</p>' +
       '<div id="reachoutOutput" style="background:var(--paper);border-radius:12px;padding:14px;font-family:var(--font-display);font-style:italic;color:var(--moss-dark);margin-bottom:12px;min-height:20px;">Tap below to get one</div>' +
       '<button class="primary" onclick="generateReachout()">Give me a message</button>';
   } else if(key === 'breakdown'){
     box.innerHTML =
       '<h3>Task breakdown</h3>' +
-      '<p style="font-size:14px;color:#5a6b64;margin-bottom:14px;">Name the task that feels too big — get back a tiny first step.</p>' +
+      '<p style="font-size:14px;color:var(--soft);margin-bottom:14px;">Name the task that feels too big — get back a tiny first step.</p>' +
       '<input id="breakdownInput" placeholder="e.g. finish the report" style="width:100%;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px;font-family:var(--font-body);font-size:14.5px;margin-bottom:10px;">' +
       '<div id="breakdownOutput" style="background:var(--sand);border-radius:12px;padding:14px;font-size:14px;display:none;"></div>' +
       '<button class="primary" style="margin-top:10px;" onclick="generateBreakdown()">Break it down</button>';
   } else if(key === 'medschool'){
     box.innerHTML =
       '<h3>Study focus timer</h3>' +
-      '<p style="font-size:14px;color:#5a6b64;margin-bottom:12px;">25 minutes of focus, then a real 5-minute break — the break isn\u2019t optional, it\u2019s part of how this works.</p>' +
+      '<p style="font-size:14px;color:var(--soft);margin-bottom:12px;">25 minutes of focus, then a real 5-minute break — the break isn\u2019t optional, it\u2019s part of how this works.</p>' +
       '<div id="pomoDisplay" style="font-family:var(--font-display);font-size:36px;color:var(--moss-dark);text-align:center;margin:6px 0;">25:00</div>' +
-      '<div id="pomoLabel" style="text-align:center;font-size:13px;color:#7a8a83;margin-bottom:12px;">Focus round</div>' +
+      '<div id="pomoLabel" style="text-align:center;font-size:13px;color:var(--mute2);margin-bottom:12px;">Focus round</div>' +
       '<div style="text-align:center;">' +
         '<button class="primary" id="pomoBtn" onclick="togglePomo()">Start</button> ' +
         '<button class="ghost" onclick="resetPomo()">Reset</button>' +
       '</div>' +
       '<div style="border-top:1px solid var(--line);margin:22px 0;"></div>' +
       '<h3>Imposter syndrome — the evidence</h3>' +
-      '<p style="font-size:14px;color:#5a6b64;margin-bottom:12px;">Write the "I don\u2019t belong here" thought, then list actual evidence against it — grades, feedback, a moment with a patient, anything real.</p>' +
+      '<p style="font-size:14px;color:var(--soft);margin-bottom:12px;">Write the "I don\u2019t belong here" thought, then list actual evidence against it — grades, feedback, a moment with a patient, anything real.</p>' +
       '<textarea id="imposterThought" placeholder="The thought (e.g. everyone else gets this faster than I do)..." style="width:100%;min-height:56px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px;font-family:var(--font-body);font-size:15px;margin-bottom:10px;"></textarea>' +
       '<textarea id="imposterEvidence" placeholder="Evidence against it..." style="width:100%;min-height:70px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px;font-family:var(--font-body);font-size:15px;"></textarea>' +
       '<div style="border-top:1px solid var(--line);margin:22px 0;"></div>' +
       '<h3>Compassion fatigue check-in</h3>' +
-      '<p style="font-size:14px;color:#5a6b64;margin-bottom:12px;">Not a diagnosis — just a moment to notice. Tap what\u2019s felt true lately.</p>' +
+      '<p style="font-size:14px;color:var(--soft);margin-bottom:12px;">Not a diagnosis — just a moment to notice. Tap what\u2019s felt true lately.</p>' +
       '<div id="cfOptions"></div>' +
-      '<div id="cfResult" style="margin-top:12px;font-size:14px;color:#4a5a54;"></div>';
+      '<div id="cfResult" style="margin-top:12px;font-size:14px;color:var(--mid);"></div>';
     renderCompassionFatigueOptions();
     initPomo();
   }
@@ -1313,7 +1405,7 @@ function buildLearnedContext(){
 function addFeedbackRow(replyText){
   const wrap = document.getElementById('chatMessages');
   const row = document.createElement('div');
-  row.style.cssText = 'align-self:flex-start; margin-top:-6px; font-size:12.5px; color:#8a9791; display:flex; gap:14px; align-items:center;';
+  row.style.cssText = 'align-self:flex-start; margin-top:-6px; font-size:12.5px; color:var(--mute); display:flex; gap:14px; align-items:center;';
   row.innerHTML = '<span>Did that help?</span>';
   function mk(label, good){
     const b = document.createElement('button');
@@ -1362,6 +1454,243 @@ function toggleLearn(on){
   const L = loadLearn(); L.off = !on; saveLearn(L); renderLearn();
 }
 
+/* ---------------- Quiet comforts: day/night, text size ---------------- */
+const CF_KEY = 'haven_comforts';
+function cfLoad(){ try{ return JSON.parse(localStorage.getItem(CF_KEY) || '{}'); }catch(e){ return {}; } }
+function cfSave(c){ try{ localStorage.setItem(CF_KEY, JSON.stringify(c)); }catch(e){} }
+const SIZE_ORDER = ['', 'large', 'xl'];
+const SIZE_NAMES = { '':'normal', large:'large', xl:'larger' };
+function refreshComfortUI(){
+  const root = document.documentElement;
+  const night = root.getAttribute('data-theme') === 'night';
+  const tb = document.getElementById('themeBtn');
+  if(tb){
+    const label = night ? 'Switch to day mode' : 'Switch to night mode';
+    tb.setAttribute('aria-label', label); tb.title = label;
+  }
+  const sb = document.getElementById('sizeBtn');
+  if(sb){
+    const cur = root.getAttribute('data-size') || '';
+    const label = 'Text size: ' + SIZE_NAMES[cur] + '. Tap to change';
+    sb.setAttribute('aria-label', label); sb.title = label;
+  }
+}
+function toggleNight(){
+  const root = document.documentElement;
+  const next = root.getAttribute('data-theme') !== 'night';
+  if(next) root.setAttribute('data-theme', 'night'); else root.removeAttribute('data-theme');
+  const c = cfLoad(); c.night = next; cfSave(c);
+  refreshComfortUI();
+}
+function setTextSize(sz){
+  const root = document.documentElement;
+  if(sz) root.setAttribute('data-size', sz); else root.removeAttribute('data-size');
+  const c = cfLoad(); c.size = sz; cfSave(c);
+  refreshComfortUI();
+}
+function cycleTextSize(){
+  const cur = document.documentElement.getAttribute('data-size') || '';
+  setTextSize(SIZE_ORDER[(SIZE_ORDER.indexOf(cur) + 1) % SIZE_ORDER.length]);
+}
+
+/* ---------------- Soft sounds (made in the browser, no audio files) ---------------- */
+const SOUNDS = [
+  { key:'rain', label:'Rain' }, { key:'thunder', label:'Thunderstorm' }, { key:'ocean', label:'Ocean' },
+  { key:'stream', label:'Stream' }, { key:'forest', label:'Forest' }, { key:'wind', label:'Wind' },
+  { key:'crickets', label:'Night crickets' }, { key:'fire', label:'Fireplace' }, { key:'hush', label:'Hush' }
+];
+let audioCtx = null, sndMaster = null, sndNodes = [], sndTimers = [], currentSound = '', sleepTimer = null, noiseBufs = {};
+
+function getNoise(kind){
+  if(noiseBufs[kind]) return noiseBufs[kind];
+  const ctx = audioCtx, len = ctx.sampleRate * 8, buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
+  let last = 0;
+  for(let i = 0; i < len; i++){
+    const w = Math.random() * 2 - 1;
+    if(kind === 'brown'){ last = (last + 0.02 * w) / 1.02; d[i] = last * 3.5; } else { d[i] = w; }
+  }
+  const fade = Math.floor(ctx.sampleRate * 0.06);
+  for(let i = 0; i < fade; i++){ const g = i / fade; d[i] *= g; d[len - 1 - i] *= g; }
+  return (noiseBufs[kind] = buf);
+}
+function rnd(a, b){ return a + Math.random() * (b - a); }
+function track(n){ sndNodes.push(n); return n; }
+function noiseSrc(kind){
+  const s = track(audioCtx.createBufferSource()); s.buffer = getNoise(kind); s.loop = true; s.start(); return s;
+}
+function filt(type, freq, q){
+  const f = track(audioCtx.createBiquadFilter()); f.type = type; f.frequency.value = freq; if(q) f.Q.value = q; return f;
+}
+function gainNode(v){ const g = track(audioCtx.createGain()); g.gain.value = v; return g; }
+function lfo(freq, depth, target, type){
+  const o = track(audioCtx.createOscillator()); o.frequency.value = freq; if(type) o.type = type;
+  const g = gainNode(depth); o.connect(g); g.connect(target); o.start(); return o;
+}
+function chain(){ for(let i = 0; i < arguments.length - 1; i++) arguments[i].connect(arguments[i + 1]); }
+function every(minMs, maxMs, kind, fn){
+  (function tick(){
+    const id = setTimeout(function(){ if(currentSound !== kind) return; fn(); tick(); }, rnd(minMs, maxMs));
+    sndTimers.push(id);
+  })();
+}
+function chirp(){
+  const ctx = audioCtx, t0 = ctx.currentTime, notes = 2 + Math.floor(Math.random() * 3), base = rnd(2200, 4200);
+  for(let i = 0; i < notes; i++){
+    const o = ctx.createOscillator(), g = ctx.createGain(), t = t0 + i * 0.13;
+    o.frequency.setValueAtTime(base, t); o.frequency.exponentialRampToValueAtTime(base * rnd(0.8, 1.3), t + 0.09);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.05, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.11);
+    chain(o, g, sndMaster); o.start(t); o.stop(t + 0.15);
+  }
+}
+function pop(){
+  const ctx = audioCtx, s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(), t = ctx.currentTime;
+  s.buffer = getNoise('white'); f.type = 'bandpass'; f.frequency.value = rnd(1500, 5000); f.Q.value = 1.2;
+  g.gain.setValueAtTime(rnd(0.15, 0.6), t); g.gain.exponentialRampToValueAtTime(0.0001, t + rnd(0.02, 0.07));
+  chain(s, f, g, sndMaster); s.start(t, rnd(0, 6)); s.stop(t + 0.1);
+}
+function rumble(){
+  const ctx = audioCtx, s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(), t = ctx.currentTime;
+  s.buffer = getNoise('brown'); f.type = 'lowpass'; f.frequency.value = 170;
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(rnd(0.7, 1.1), t + 0.7); g.gain.exponentialRampToValueAtTime(0.0001, t + rnd(4, 7));
+  chain(s, f, g, sndMaster); s.start(t, rnd(0, 1)); s.stop(t + 8);
+}
+function cricket(freq, modF, gateF, level){
+  const ctx = audioCtx, car = track(ctx.createOscillator()); car.frequency.value = freq;
+  const am = gainNode(0.5); lfo(modF, 0.5, am.gain);
+  const gate = gainNode(0.5); lfo(gateF, 0.5, gate.gain, 'square');
+  const out = gainNode(level);
+  chain(car, am, gate, out, sndMaster); car.start();
+}
+
+function playSound(kind){
+  const note = document.getElementById('sndNote');
+  if(note) note.textContent = '';
+  stopSoundNodes();
+  currentSound = '';
+  if(sleepTimer){ clearTimeout(sleepTimer); sleepTimer = null; }
+  if(!kind){ refreshSoundUI(); return; }
+  try{
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC) throw new Error('no audio');
+    if(!audioCtx) audioCtx = new AC();
+    if(audioCtx.state === 'suspended') audioCtx.resume();
+    sndNodes = []; sndTimers = [];
+    sndMaster = track(audioCtx.createGain());
+    sndMaster.gain.value = 0;
+    sndMaster.connect(audioCtx.destination);
+    currentSound = kind;
+    if(kind === 'rain' || kind === 'thunder'){
+      chain(noiseSrc('white'), filt('highpass', 600), filt('lowpass', 6500), gainNode(kind === 'rain' ? 0.35 : 0.3), sndMaster);
+      if(kind === 'thunder'){
+        setTimeout(function(){ if(currentSound === 'thunder') rumble(); }, rnd(5000, 9000));
+        every(18000, 40000, 'thunder', rumble);
+      }
+    } else if(kind === 'ocean'){
+      const swell = gainNode(0.55); lfo(0.09, 0.4, swell.gain);
+      chain(noiseSrc('brown'), filt('lowpass', 800), swell, sndMaster);
+    } else if(kind === 'stream'){
+      const bp = filt('bandpass', 1400, 0.6); lfo(2.3, 450, bp.frequency);
+      const lvl = gainNode(0.3); lfo(5.1, 0.08, lvl.gain);
+      chain(noiseSrc('white'), bp, filt('lowpass', 5200), lvl, sndMaster);
+      chain(noiseSrc('brown'), filt('lowpass', 350), gainNode(0.35), sndMaster);
+    } else if(kind === 'wind'){
+      const bp = filt('bandpass', 520, 0.8); lfo(0.07, 280, bp.frequency);
+      const lvl = gainNode(0.6); lfo(0.12, 0.3, lvl.gain);
+      chain(noiseSrc('brown'), bp, lvl, sndMaster);
+    } else if(kind === 'forest'){
+      chain(noiseSrc('brown'), filt('lowpass', 600), gainNode(0.22), sndMaster);
+      chain(noiseSrc('white'), filt('highpass', 2500), filt('lowpass', 7000), gainNode(0.05), sndMaster);
+      setTimeout(function(){ if(currentSound === 'forest') chirp(); }, 1200);
+      every(2500, 7000, 'forest', chirp);
+    } else if(kind === 'crickets'){
+      chain(noiseSrc('brown'), filt('lowpass', 300), gainNode(0.12), sndMaster);
+      cricket(4300, 36, 2.4, 0.1); cricket(4650, 33, 2.1, 0.07); cricket(3900, 40, 1.8, 0.05);
+    } else if(kind === 'fire'){
+      chain(noiseSrc('brown'), filt('lowpass', 500), gainNode(0.5), sndMaster);
+      every(60, 450, 'fire', pop);
+    } else {
+      chain(noiseSrc('brown'), filt('lowpass', 420), gainNode(0.9), sndMaster);
+    }
+    const vol = Number(document.getElementById('sndVol').value) / 100;
+    sndMaster.gain.setTargetAtTime(vol * 0.6, audioCtx.currentTime, 0.4);
+  }catch(e){
+    currentSound = '';
+    if(note) note.textContent = "Sound isn't available in this browser.";
+  }
+  refreshSoundUI();
+}
+function stopSoundNodes(){
+  const nodes = sndNodes, master = sndMaster, timers = sndTimers;
+  sndNodes = []; sndTimers = [];
+  timers.forEach(clearTimeout);
+  if(master && audioCtx){ try{ master.gain.setTargetAtTime(0, audioCtx.currentTime, 0.15); }catch(e){} }
+  setTimeout(function(){ nodes.forEach(function(n){ try{ if(n.stop) n.stop(); n.disconnect(); }catch(e){} }); }, 700);
+}
+function setVolume(v){
+  if(sndMaster && audioCtx && currentSound){ sndMaster.gain.setTargetAtTime((Number(v) / 100) * 0.6, audioCtx.currentTime, 0.1); }
+  const c = cfLoad(); c.vol = Number(v); cfSave(c);
+}
+function setSleep(min){
+  if(sleepTimer){ clearTimeout(sleepTimer); sleepTimer = null; }
+  if(min && currentSound){ sleepTimer = setTimeout(function(){ playSound(''); }, min * 60000); }
+  window.sleepMin = min || 0;
+  refreshSoundUI();
+}
+function buildSoundUI(){
+  const grid = document.getElementById('soundGrid');
+  if(!grid) return;
+  grid.innerHTML = '';
+  SOUNDS.forEach(function(s){
+    const b = document.createElement('button');
+    b.className = 'ghost'; b.textContent = s.label; b.dataset.sound = s.key;
+    b.onclick = function(){ playSound(currentSound === s.key ? '' : s.key); };
+    grid.appendChild(b);
+  });
+  const vol = cfLoad().vol;
+  if(vol) document.getElementById('sndVol').value = vol;
+}
+function refreshSoundUI(){
+  document.querySelectorAll('#soundGrid [data-sound]').forEach(function(b){ b.classList.toggle('on', b.dataset.sound === currentSound); });
+  document.querySelectorAll('#sleepChips [data-min]').forEach(function(b){
+    b.classList.toggle('on', Number(b.dataset.min) === (currentSound ? (window.sleepMin || 0) : 0));
+  });
+  const ind = document.getElementById('soundNow');
+  if(ind) ind.classList.toggle('show', !!currentSound);
+}
+buildSoundUI();
+refreshComfortUI();
+refreshSoundUI();
+
+/* ---------------- Vent mode: Haven only listens ---------------- */
+let ventMode = false;
+const VENT_RULES =
+  'The person wants to vent right now. Only listen. Reply in 1 to 3 short, warm sentences that reflect what you heard and acknowledge the feeling. ' +
+  'Do not give advice, tips, coping techniques, silver linings or lists, and do not suggest resources. Ask at most one gentle question, such as whether they want to say more. ' +
+  'If they mention wanting to die, hurting themselves, or being in danger, leave vent mode and respond with care, encouraging them to reach out for support right now.';
+function setVent(on, quiet){
+  if(ventMode === on) return;
+  ventMode = on;
+  const b = document.getElementById('ventBtn');
+  b.textContent = on ? 'Vent mode: on' : 'Vent mode: off';
+  b.classList.toggle('on', on);
+  document.getElementById('ventHint').textContent = on
+    ? "I'm just listening. Tap again when you'd like ideas."
+    : 'Turn on if you just want to be heard, with no advice.';
+  if(!quiet){
+    appendChatBubble(on
+      ? "Vent mode is on. I'll just listen, no advice. Say whatever you need, as messy as you like."
+      : "Okay, ideas are back on the table whenever you want them.", 'model');
+  }
+}
+function toggleVent(){ setVent(!ventMode, false); }
+function buildChatHistory(){
+  const pre = [];
+  const ctx = buildLearnedContext();
+  if(ctx){ pre.push({ role:'user', text:ctx }, { role:'model', text:'Understood. I will keep that in mind quietly.' }); }
+  if(ventMode){ pre.push({ role:'user', text:VENT_RULES }, { role:'model', text:'Understood. I will only listen.' }); }
+  return pre.concat(chatHistory);
+}
+
 const CRISIS_WORDS = ["suicide","kill myself","end my life","want to die","hurt myself","self harm","self-harm"];
 let chatHistory = [];
 
@@ -1398,11 +1727,16 @@ async function sendChatMessage(){
 
   const lower = text.toLowerCase();
   if(CRISIS_WORDS.some(function(w){ return lower.indexOf(w) !== -1; })){
+    setVent(false, true);
     appendChatBubble("It sounds like things feel really heavy right now. Please use the \"Talk now\" page — it has crisis lines for wherever you are, and reaching out there right now is the best next step.", 'model');
     return;
   }
 
   learnFromMessage(text);
+  if(!ventMode && STYLE_CUES[0].re.test(text)){
+    setVent(true, true);
+    appendChatBubble("It sounds like you'd like me to just listen, so vent mode is on. Tap the button below any time to switch it off.", 'model');
+  }
 
   appendChatBubble('…', 'model');
   const wrap = document.getElementById('chatMessages');
@@ -1412,16 +1746,13 @@ async function sendChatMessage(){
     const res = await fetch(CHAT_ENDPOINT, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ message: text, history: (function(){
-        const ctx = buildLearnedContext();
-        return ctx ? [{ role:'user', text:ctx }, { role:'model', text:'Understood. I will keep that in mind quietly.' }].concat(chatHistory) : chatHistory;
-      })() })
+      body: JSON.stringify({ message: text, history: buildChatHistory() })
     });
     const data = await res.json();
     placeholder.remove();
     const reply = data.reply || "Sorry, something went wrong reaching the assistant.";
     appendChatBubble(reply, 'model');
-    if(data.reply) addFeedbackRow(reply);
+    if(data.reply && !ventMode) addFeedbackRow(reply);
     chatHistory.push({ role: 'user', text: text });
     chatHistory.push({ role: 'model', text: reply });
   } catch(e){
@@ -1708,11 +2039,11 @@ async function loadReframes(more){
   }
   moreBtn.style.display = 'inline-block';
   if(!thought){
-    box.innerHTML = '<p style="font-size:14px; color:#5a6b64;">Go back and write the thought first, then I can suggest some gentler ways to say it.</p>';
+    box.innerHTML = '<p style="font-size:14px; color:var(--soft);">Go back and write the thought first, then I can suggest some gentler ways to say it.</p>';
     return;
   }
 
-  box.innerHTML = '<p style="font-size:14px; color:#5a6b64;">Thinking of some gentler ways to say this…</p>';
+  box.innerHTML = '<p style="font-size:14px; color:var(--soft);">Thinking of some gentler ways to say this…</p>';
   moreBtn.disabled = true; src.textContent = '';
 
   let list = await aiReframes(thought, evidence, friend);
@@ -1738,7 +2069,7 @@ async function loadReframes(more){
   });
   if(heavy){
     const p = document.createElement('p');
-    p.style.cssText = 'font-size:13px; color:#5a6b64; margin-top:4px;';
+    p.style.cssText = 'font-size:13px; color:var(--soft); margin-top:4px;';
     p.innerHTML = 'If it feels like this a lot, you deserve real support. <a href="#" onclick="goTo(\'crisis\'); return false;" style="color:var(--moss-dark);">See who to talk to</a>.';
     box.appendChild(p);
   }
