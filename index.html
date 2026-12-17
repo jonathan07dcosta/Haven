@@ -279,6 +279,7 @@ if(c.size)document.documentElement.setAttribute('data-size',c.size);}catch(e){}}
   .sound-grid .ghost, .sleep-chips .ghost{padding:8px 14px; font-size:13.5px;}
   .sleep-chips{display:flex; gap:6px; flex-wrap:wrap; align-items:center;}
   #sndVol{width:100%; accent-color:var(--moss);}
+  .reframe-dots{display:none;}
 </style>
 </head>
 <body>
@@ -504,10 +505,10 @@ if(c.size)document.documentElement.setAttribute('data-size',c.size);}catch(e){}}
       <div class="card" style="margin-top:18px;">
         <h3>Reframe a hard thought</h3>
         <div class="reframe-step-inner active" data-step="1">
-          <label>What's the thought that's stuck?</label>
+          <label>What's worrying you?</label>
+          <p style="font-size:14px; color:var(--soft); margin-bottom:10px;">Write it the way it sounds in your head. Haven will help you see it a different way.</p>
           <textarea id="r1" placeholder="e.g. &quot;I'm going to fail no matter what I do.&quot;"></textarea>
-          <button class="ghost" style="margin-top:12px;" onclick="reframeSkipToSuggestions()">Not sure how to reframe it? Show me some options</button>
-          <p id="reframeNudge" style="display:none; font-size:13px; color:var(--clay); margin-top:8px;">Write the thought first, then I can suggest some gentler ways to say it.</p>
+          <p id="reframeNudge" style="display:none; font-size:13px; color:var(--clay); margin-top:8px;">Write what's worrying you first, then I can help you see it differently.</p>
         </div>
         <div class="reframe-step-inner" data-step="2">
           <label>What's the evidence — for and against it?</label>
@@ -518,15 +519,16 @@ if(c.size)document.documentElement.setAttribute('data-size',c.size);}catch(e){}}
           <textarea id="r3" placeholder="Write it like you'd say it out loud to them."></textarea>
         </div>
         <div class="reframe-step-inner" data-step="4">
-          <label>A kinder, truer way to put it</label>
-          <p style="font-size:14px; color:var(--soft); margin-bottom:12px;">Reframing is hard to do alone, and you don't have to. Tap the one that feels closest, then change the words until they sound like you.</p>
+          <label>Here's another way to see it</label>
+          <p id="reframeLead" style="font-size:14px; color:var(--soft); margin-bottom:12px;"></p>
           <div class="quiz-options" id="reframeSuggestions"></div>
           <div style="display:flex; gap:10px; flex-wrap:wrap; margin:12px 0 6px;">
             <button class="ghost" id="moreReframes" onclick="loadReframes(true)">Show me different ones</button>
             <button class="ghost" id="friendReframe" onclick="useFriendWords()" style="display:none;">Start from what I'd tell a friend</button>
+            <button class="ghost" id="goDeeper" onclick="goDeeper()">Look at the evidence too</button>
           </div>
           <p id="reframeSource" style="font-size:12px; color:var(--mute); margin-bottom:12px;"></p>
-          <textarea id="r4" placeholder="Pick one above, or write your own version here."></textarea>
+          <textarea id="r4" placeholder="Tap another above if it fits better, or change the words until they sound like you."></textarea>
           <p style="font-size:12.5px; color:var(--mute); margin-top:10px;">Reframing can help in the moment. It doesn't replace talking to someone you trust or a professional.</p>
         </div>
         <div class="reframe-step-inner" data-step="5">
@@ -542,7 +544,7 @@ if(c.size)document.documentElement.setAttribute('data-size',c.size);}catch(e){}}
           </div>
           <div>
             <button class="ghost" id="backBtn" onclick="reframeBack()" style="display:none;">Back</button>
-            <button class="primary" id="nextBtn" onclick="reframeNext()">Next</button>
+            <button class="primary" id="nextBtn" onclick="reframeNext()">Reframe it for me</button>
           </div>
         </div>
       </div>
@@ -867,14 +869,9 @@ function goToReframeWithStarter(){
 }
 
 function resetReframeToStep1Only(){
-  document.querySelectorAll('.reframe-step-inner').forEach(function(s){ s.classList.remove('active'); });
-  document.querySelector('.reframe-step-inner[data-step="1"]').classList.add('active');
-  rStep = 1;
+  reframeDeep = false;
   clearReframeSuggestions();
-  updateDots();
-  document.getElementById('backBtn').style.display = 'none';
-  document.getElementById('nextBtn').textContent = 'Next';
-  document.getElementById('nextBtn').onclick = reframeNext;
+  showReframeStep(1);
 }
 
 /* ---- Per-topic tools ---- */
@@ -1913,75 +1910,72 @@ function updateDots(){
   });
 }
 
-function reframeNext(){
-  if(rStep === rTotal) return;
-  if(rStep === rTotal - 1){
-    const summary = document.getElementById('reframeSummary');
-    const v1 = document.getElementById('r1').value || '(not answered)';
-    const v3 = document.getElementById('r3').value || '(not answered)';
-    const v4 = document.getElementById('r4').value || '(not answered)';
-    summary.innerHTML =
-      '<strong>The original thought</strong>' + escapeHtml(v1) +
-      '<strong>What you would tell a friend</strong>' + escapeHtml(v3) +
-      '<strong>Your more balanced version</strong>' + escapeHtml(v4);
-  }
-  document.querySelector('.reframe-step-inner[data-step="' + rStep + '"]').classList.remove('active');
-  rStep++;
-  document.querySelector('.reframe-step-inner[data-step="' + rStep + '"]').classList.add('active');
+const NEXT_LABELS = { 1:'Reframe it for me', 2:'Next', 3:'See kinder ways to say it', 4:'Keep this one', 5:'Done' };
+const BACK_TO = { 2:4, 3:2, 4:1, 5:4 };
+let reframeDeep = false;
+
+function showReframeStep(n){
+  document.querySelectorAll('.reframe-step-inner').forEach(function(x){ x.classList.remove('active'); });
+  document.querySelector('.reframe-step-inner[data-step="' + n + '"]').classList.add('active');
+  rStep = n;
   updateDots();
-  document.getElementById('backBtn').style.display = rStep > 1 ? 'inline-block' : 'none';
-  document.getElementById('nextBtn').textContent = rStep === rTotal ? 'Done' : (rStep === rTotal - 1 ? 'See it together' : 'Next');
-  if(rStep === 4) loadReframes(false);
-  if(rStep === rTotal){
-    document.getElementById('nextBtn').onclick = resetReframe;
+  document.getElementById('backBtn').style.display = n > 1 ? 'inline-block' : 'none';
+  const next = document.getElementById('nextBtn');
+  next.style.display = '';
+  next.textContent = NEXT_LABELS[n];
+  next.onclick = (n === 5) ? resetReframe : reframeNext;
+  document.getElementById('goDeeper').style.display = (n === 4 && !reframeDeep) ? 'inline-block' : 'none';
+  if(n === 4) loadReframes(false);
+}
+
+function reframeNext(){
+  if(rStep === 1){
+    const nudge = document.getElementById('reframeNudge');
+    if(!document.getElementById('r1').value.trim()){ nudge.style.display = 'block'; document.getElementById('r1').focus(); return; }
+    nudge.style.display = 'none';
+    showReframeStep(4);
+  } else if(rStep === 2){
+    showReframeStep(3);
+  } else if(rStep === 3){
+    showReframeStep(4);
+  } else if(rStep === 4){
+    const v1 = document.getElementById('r1').value.trim();
+    const v3 = document.getElementById('r3').value.trim();
+    const v4 = document.getElementById('r4').value.trim();
+    let html = '<strong>The thought that was worrying you</strong>' + escapeHtml(v1);
+    if(v3) html += '<strong>What you would tell a friend</strong>' + escapeHtml(v3);
+    html += '<strong>A kinder way to see it</strong>' + escapeHtml(v4 || '(go back and tap one that fits)');
+    if(reframeClosing) html += '<p style="margin-top:14px; font-size:14px; color:var(--soft);">' + escapeHtml(reframeClosing) + '</p>';
+    document.getElementById('reframeSummary').innerHTML = html;
+    showReframeStep(5);
   }
 }
 
 function reframeBack(){
-  if(rStep === 1) return;
-  document.querySelector('.reframe-step-inner[data-step="' + rStep + '"]').classList.remove('active');
-  rStep--;
-  document.querySelector('.reframe-step-inner[data-step="' + rStep + '"]').classList.add('active');
-  updateDots();
-  document.getElementById('backBtn').style.display = rStep > 1 ? 'inline-block' : 'none';
-  document.getElementById('nextBtn').textContent = 'Next';
+  if(BACK_TO[rStep]) showReframeStep(BACK_TO[rStep]);
+}
+
+function goDeeper(){
+  reframeDeep = true;
+  showReframeStep(2);
 }
 
 function resetReframe(){
-  document.querySelector('.reframe-step-inner[data-step="' + rStep + '"]').classList.remove('active');
-  rStep = 1;
-  document.querySelector('.reframe-step-inner[data-step="1"]').classList.add('active');
   ['r1','r2','r3','r4'].forEach(function(id){ document.getElementById(id).value=''; });
+  reframeDeep = false;
   clearReframeSuggestions();
-  updateDots();
-  document.getElementById('backBtn').style.display = 'none';
-  document.getElementById('nextBtn').textContent = 'Next';
-  document.getElementById('nextBtn').onclick = reframeNext;
+  showReframeStep(1);
 }
 
 /* ---------------- Suggested reframes (AI first, built-in fallback) ---------------- */
-let reframeReq = 0, reframeOffset = 0, reframeShown = [];
+let reframeReq = 0, reframeOffset = 0, reframeShown = [], reframeClosing = '';
 
 function clearReframeSuggestions(){
-  reframeReq++; reframeOffset = 0; reframeShown = [];
+  reframeReq++; reframeOffset = 0; reframeShown = []; reframeClosing = '';
   const box = document.getElementById('reframeSuggestions');
   if(box) box.innerHTML = '';
   const src = document.getElementById('reframeSource');
   if(src) src.textContent = '';
-}
-
-function reframeSkipToSuggestions(){
-  const thought = document.getElementById('r1').value.trim();
-  const nudge = document.getElementById('reframeNudge');
-  if(!thought){ nudge.style.display = 'block'; document.getElementById('r1').focus(); return; }
-  nudge.style.display = 'none';
-  document.querySelector('.reframe-step-inner[data-step="' + rStep + '"]').classList.remove('active');
-  rStep = 4;
-  document.querySelector('.reframe-step-inner[data-step="4"]').classList.add('active');
-  updateDots();
-  document.getElementById('backBtn').style.display = 'inline-block';
-  document.getElementById('nextBtn').textContent = 'See it together';
-  loadReframes(false);
 }
 
 function useFriendWords(){
@@ -1989,105 +1983,112 @@ function useFriendWords(){
   if(f){ document.getElementById('r4').value = f; document.getElementById('r4').focus(); }
 }
 
-const REFRAME_RULES = [
-  { re:/\b(always|never|everyone|no one|nobody|nothing|everything|no matter|completely|totally)\b/i,
-    text:"It feels like this is true every single time, but that's the heavy feeling talking. There are exceptions, even if I can't see them right now." },
-  { re:/(fail|ruin|disaster|worst|can'?t (cope|handle|do this)|end of (it|everything)|going to lose)/i,
-    text:"I'm picturing the worst outcome. The most likely outcome is somewhere in the middle, and I only have to handle the next small step." },
-  { re:/\bI('?m| am) (a |an |such a |so |just )?(failure|loser|idiot|stupid|worthless|useless|burden|pathetic|dumb|not good enough|a mess)\b/i,
-    text:"One bad stretch doesn't define me. I'm a person having a hard time, and that is not the same as being a failure." },
-  { re:/(they|everyone|people|he|she) (all )?(think|hate|judge|see me|talk about)/i,
-    text:"I can't actually know what they're thinking. I'm filling in the blank with my worst fear, and the truth is probably kinder." },
-  { re:/\b(should|must|have to|ought to)\b/i,
-    text:"I'm holding myself to a standard I wouldn't hold a friend to. Doing what I can today is enough." },
-  { re:/(never get better|no point|hopeless|nothing will change|give up)/i,
-    text:"It feels like this will never change, but a feeling this heavy is often exhaustion talking. I don't have to solve all of it today.", heavy:true }
-];
-const REFRAME_GENERIC = [
-  "This is a thought, not a fact. It feels true because I'm stressed, and a calmer version of me might see it differently.",
-  "I can hold both: this is really hard, and I've gotten through hard things before.",
-  "What I'm feeling makes sense, and it doesn't have to be the whole story.",
-  "I don't need to be certain about the future to take one small, kind step right now.",
-  "If a friend told me this, I'd listen without agreeing it's the full truth. I can give myself the same patience."
-];
-
-function localReframes(thought){
-  const pool = [];
-  let heavy = false;
-  REFRAME_RULES.forEach(function(r){ if(r.re.test(thought)){ pool.push(r.text); if(r.heavy) heavy = true; } });
-  REFRAME_GENERIC.forEach(function(g){ pool.push(g); });
-  const out = [];
-  for(let i = 0; i < 3; i++) out.push(pool[(reframeOffset + i) % pool.length]);
-  return { list: out, heavy: heavy };
+function cleanReframeLine(l){
+  return l.replace(/^\s*(?:[-*•]|\d+[.)]|part\s*\d+\s*[:.-])\s*/i, '').replace(/^["“‘']+|["”’']+$/g, '').trim();
+}
+function parseReframeReply(text){
+  text = String(text || '').trim();
+  if(!text) return null;
+  const ok = function(l){ return l.length >= 12 && l.length <= 320; };
+  // 1. the format we asked for: 4 parts split by |||
+  let parts = text.split('|||').map(cleanReframeLine).filter(Boolean);
+  if(parts.length === 5 && parts.every(ok)) return { lead: parts[0], list: parts.slice(1, 4), closing: parts[4] };
+  if(parts.length === 4 && parts.every(ok)) return { lead: parts[0], list: parts.slice(1) };
+  if(parts.length === 3 && parts.every(ok)) return { lead: '', list: parts };
+  // 2. one idea per line
+  parts = text.split(/\n+/).map(cleanReframeLine).filter(function(l){
+    return ok(l) && !/:\s*$/.test(l) && !/^(here|sure|of course|these|certainly|okay)/i.test(l);
+  });
+  if(parts.length >= 3) return { lead: '', list: parts.slice(0, 3) };
+  // 3. a single paragraph: use its sentences
+  const sents = (text.replace(/\s+/g, ' ').match(/[^.!?]+[.!?]+/g) || []).map(cleanReframeLine).filter(function(l){ return l.length >= 20 && l.length <= 320; });
+  if(sents.length >= 3) return { lead: '', list: sents.slice(0, 3) };
+  return null;
 }
 
-function parseReframeLines(text){
-  return String(text || '').split(/\n+/).map(function(l){
-    return l.replace(/^\s*(?:[-*•]|\d+[.)])\s*/, '').replace(/^["“‘']+|["”’']+$/g, '').trim();
-  }).filter(function(l){
-    return l.length >= 20 && l.length <= 300 && !/:\s*$/.test(l) && !/^(here|sure|of course|these|certainly|okay)/i.test(l);
-  }).slice(0, 3);
-}
-
-async function aiReframes(thought, evidence, friend){
-  if(!CHAT_ENDPOINT) return null;
-  const msg =
-    'You are helping someone reframe a hard thought, in a warm CBT style. ' +
-    'Their thought: "' + thought + '"\n' +
-    (evidence ? 'Evidence they gave: "' + evidence + '"\n' : '') +
-    (friend ? 'What they would tell a friend: "' + friend + '"\n' : '') +
-    'Write 3 different, more balanced ways for THEM to say this thought to themselves, in first person ("I..."). ' +
-    'Each is 1-2 short sentences, realistic and kind, never fake-positive, never denying how they feel, no clinical jargon. ' +
-    (reframeShown.length ? 'Do not repeat or closely echo these: ' + reframeShown.map(function(t){ return '"' + t + '"'; }).join(' ') + ' ' : '') +
-    'Output exactly 3 lines, one per line, with no numbering, no quotes and no other text.';
+async function callReframeAI(prompt, ms){
   const ctrl = new AbortController();
-  const t = setTimeout(function(){ ctrl.abort(); }, 9000);
+  const timer = setTimeout(function(){ ctrl.abort(); }, ms);
   try{
     const res = await fetch(CHAT_ENDPOINT, {
       method:'POST', headers:{ 'Content-Type':'application/json' }, signal: ctrl.signal,
-      body: JSON.stringify({ message: msg, history: [] })
+      body: JSON.stringify({ message: prompt, history: [] })
     });
     const data = await res.json();
-    const lines = parseReframeLines(data.reply);
-    return lines.length >= 2 ? lines : null;
+    return data && data.reply ? String(data.reply) : null;
   }catch(e){ return null; }
-  finally{ clearTimeout(t); }
+  finally{ clearTimeout(timer); }
+}
+
+function shuffled(a){ const x = a.slice(); for(let i = x.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); const t = x[i]; x[i] = x[j]; x[j] = t; } return x; }
+async function aiReframes(thought, evidence, friend){
+  if(!CHAT_ENDPOINT) return null;
+  const voices = ['warm and plain-spoken', 'calm and steady', 'gentle and encouraging', 'thoughtful and down-to-earth', 'kind and quietly confident'];
+  const voice = voices[Math.floor(Math.random() * voices.length)];
+  const angles = shuffled(['what the evidence or likelihood actually says', 'self-compassion, the way they would speak to a friend', 'one small, doable next step']);
+  const nonce = Math.random().toString(36).slice(2, 8);
+  const prompt =
+    'This is a one-off writing task, not a chat. Follow the format exactly.\n' +
+    'You are a coach using cognitive reframing, speaking in a ' + voice + ' voice. Someone just told you what is worrying them. Write a reframe made only for THEIR worry, so it feels lighter and more true. Never reuse stock phrases; every answer must be freshly worded for this person.\n\n' +
+    'Their worry: "' + thought + '"\n' +
+    (evidence ? 'Evidence they gave: "' + evidence + '"\n' : '') +
+    (friend ? 'What they would tell a friend: "' + friend + '"\n' : '') +
+    '\nReply with exactly 5 parts separated by ||| and nothing else (no intro, no numbering, no quotation marks):\n' +
+    'Part 1: one sentence speaking to them as "you" that acknowledges how this feels, in your own words, without repeating their sentence.\n' +
+    'Parts 2 to 4: three different reframes they can say to themselves, in first person ("I..."). Each is 1 to 2 short sentences and clearly refers to the details of THEIR worry (the situation, the people or the stakes they mentioned), never generic comfort. Use these three angles, in this order: ' + angles.join('; ') + '.\n' +
+    'Part 5: one short closing sentence to "you" that is specific to this worry, not a platitude.\n' +
+    'Be realistic and kind, never fake-positive, never deny the feeling, no clinical jargon. (Variation tag, only to vary your wording: ' + nonce + ')' +
+    (reframeShown.length ? '\nDo not repeat or closely echo these earlier ones: ' + reframeShown.map(function(t){ return '"' + t + '"'; }).join(' ') : '');
+  const first = await callReframeAI(prompt, 10000);
+  let parsed = parseReframeReply(first);
+  if(parsed) return parsed;
+  const second = await callReframeAI(prompt + '\nReminder: reply with ONLY the 5 parts separated by |||, nothing before or after.', 8000);
+  return parseReframeReply(second);
 }
 
 async function loadReframes(more){
   const box = document.getElementById('reframeSuggestions');
   const src = document.getElementById('reframeSource');
   const moreBtn = document.getElementById('moreReframes');
+  const leadEl = document.getElementById('reframeLead');
   const thought = document.getElementById('r1').value.trim();
   const evidence = document.getElementById('r2').value.trim();
   const friend = document.getElementById('r3').value.trim();
   document.getElementById('friendReframe').style.display = friend ? 'inline-block' : 'none';
   const myReq = ++reframeReq;
-  if(more) reframeOffset += 3;
 
   const lower = thought.toLowerCase();
   if(CRISIS_WORDS.some(function(w){ return lower.indexOf(w) !== -1; })){
     box.innerHTML = '<div class="help-box"><h4>This sounds really heavy</h4><p>A reframe isn\'t what you need right now. Please use the Talk now page, where there are people you can reach tonight.</p></div>';
-    moreBtn.style.display = 'none'; src.textContent = '';
+    moreBtn.style.display = 'none'; src.textContent = ''; leadEl.textContent = '';
+    document.getElementById('nextBtn').style.display = 'none';
+    document.getElementById('goDeeper').style.display = 'none';
     return;
   }
   moreBtn.style.display = 'inline-block';
+  leadEl.textContent = ''; reframeClosing = '';
   if(!thought){
-    box.innerHTML = '<p style="font-size:14px; color:var(--soft);">Go back and write the thought first, then I can suggest some gentler ways to say it.</p>';
+    box.innerHTML = '<p style="font-size:14px; color:var(--soft);">Go back and write what\'s worrying you first.</p>';
     return;
   }
 
-  box.innerHTML = '<p style="font-size:14px; color:var(--soft);">Thinking of some gentler ways to say this…</p>';
+  box.innerHTML = '<p style="font-size:14px; color:var(--soft);">Thinking about what you wrote…</p>';
   moreBtn.disabled = true; src.textContent = '';
 
-  let list = await aiReframes(thought, evidence, friend);
-  let fromAI = !!list, heavy = false;
-  if(!list){ const l = localReframes(thought); list = l.list; heavy = l.heavy; }
+  const ai = await aiReframes(thought, evidence, friend);
   if(myReq !== reframeReq) return;   // user moved on
-
   moreBtn.disabled = false;
   box.innerHTML = '';
-  list.forEach(function(text){
+
+  if(!ai){
+    moreBtn.textContent = 'Try again';
+    box.innerHTML = '<p style="font-size:14px; color:var(--soft);">Haven\'s AI isn\'t answering right now, so I can\'t write a reframe for you yet. Please try again in a moment, or write your own below.</p>';
+    return;
+  }
+  moreBtn.textContent = 'Show me different ones';
+  leadEl.textContent = ai.lead || '';
+  reframeClosing = ai.closing || '';
+  ai.list.forEach(function(text){
     reframeShown.push(text);
     const b = document.createElement('button');
     b.className = 'quiz-opt';
@@ -2096,20 +2097,20 @@ async function loadReframes(more){
     b.onclick = function(){
       box.querySelectorAll('.quiz-opt').forEach(function(x){ x.classList.remove('selected'); });
       b.classList.add('selected');
-      const ta = document.getElementById('r4');
-      ta.value = text; ta.focus();
+      document.getElementById('r4').value = text;
     };
     box.appendChild(b);
   });
-  if(heavy){
+  // the first one is already chosen, so there is a reframe waiting without any extra tapping
+  const firstBtn = box.querySelector('.quiz-opt');
+  if(firstBtn){ firstBtn.classList.add('selected'); document.getElementById('r4').value = ai.list[0]; }
+  if(/(never get better|no point|hopeless|nothing will change|give up)/i.test(thought)){
     const p = document.createElement('p');
     p.style.cssText = 'font-size:13px; color:var(--soft); margin-top:4px;';
     p.innerHTML = 'If it feels like this a lot, you deserve real support. <a href="#" onclick="goTo(\'crisis\'); return false;" style="color:var(--moss-dark);">See who to talk to</a>.';
     box.appendChild(p);
   }
-  src.textContent = fromAI
-    ? 'Written by the same AI as the chat, so your thought is sent to it to write these.'
-    : 'Quick suggestions built into Haven. Nothing left your device.';
+  src.textContent = 'Written by the same AI as the chat, so your thought is sent to it to write these.';
 }
 
 function escapeHtml(str){
