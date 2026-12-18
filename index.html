@@ -1697,6 +1697,7 @@ let ventMode = false;
 const VENT_RULES =
   'The person wants to vent right now. Only listen. Reply in 1 to 3 short, warm sentences that reflect what you heard and acknowledge the feeling. ' +
   'Do not give advice, tips, coping techniques, silver linings or lists, and do not suggest resources. Ask at most one gentle question, such as whether they want to say more. ' +
+  'Never begin two replies the same way. Respond to the newest thing they said instead of restating the feeling you already reflected. ' +
   'If they mention wanting to die, hurting themselves, or being in danger, leave vent mode and respond with care, encouraging them to reach out for support right now.';
 function setVent(on, quiet){
   if(ventMode === on) return;
@@ -1743,6 +1744,42 @@ function appendChatBubble(text, role){
   wrap.scrollTop = wrap.scrollHeight;
 }
 
+/* ---- keep chat replies from repeating themselves ---- */
+const OPENER_HINTS = [
+  'begin with a specific detail from what I just said',
+  'begin with a short, plain acknowledgement',
+  'begin by saying what that must be like',
+  'begin with a gentle observation',
+  'begin with one fresh phrase for the feeling'
+];
+function replyGuidance(){
+  return '(Guidance for this reply only, not part of my message: respond to the newest thing I said, in fresh wording. ' +
+    'Do not start with "It sounds like" or "It seems like", and do not reuse phrases from your earlier replies. ' +
+    'For this reply, ' + OPENER_HINTS[Math.floor(Math.random() * OPENER_HINTS.length)] + '.)';
+}
+function lastModelReply(){
+  for(let i = chatHistory.length - 1; i >= 0; i--){ if(chatHistory[i].role === 'model') return chatHistory[i].text; }
+  return '';
+}
+function replyWords(t){ return t.toLowerCase().replace(/[^a-z0-9\s']/g, ' ').split(/\s+/).filter(Boolean).slice(0, 30); }
+function tooSimilar(a, b){
+  const x = replyWords(a), y = replyWords(b);
+  if(x.length < 4 || y.length < 4) return false;
+  if(x.slice(0, 6).join(' ') === y.slice(0, 6).join(' ')) return true;
+  const sx = new Set(x), sy = new Set(y);
+  let inter = 0; sx.forEach(function(w){ if(sy.has(w)) inter++; });
+  return inter / (sx.size + sy.size - inter) > 0.55;
+}
+async function askChat(text, extra){
+  const res = await fetch(CHAT_ENDPOINT, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ message: text + '\n\n' + replyGuidance() + (extra || ''), history: buildChatHistory() })
+  });
+  const data = await res.json();
+  return data.reply || '';
+}
+
 async function sendChatMessage(){
   const input = document.getElementById('chatInput');
   const text = input.value.trim();
@@ -1774,16 +1811,18 @@ async function sendChatMessage(){
   const placeholder = wrap.lastChild;
 
   try{
-    const res = await fetch(CHAT_ENDPOINT, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ message: text, history: buildChatHistory() })
-    });
-    const data = await res.json();
+    const prev = lastModelReply();
+    let got = await askChat(text, '');
+    if(got && prev && tooSimilar(got, prev)){
+      try{
+        const again = await askChat(text, ' Your last reply was too similar to the one before it. Write a completely different reply, with new wording and a different structure.');
+        if(again) got = again;
+      }catch(e){}
+    }
     placeholder.remove();
-    const reply = data.reply || "Sorry, something went wrong reaching the assistant.";
+    const reply = got || "Sorry, something went wrong reaching the assistant.";
     appendChatBubble(reply, 'model');
-    if(data.reply && !ventMode) addFeedbackRow(reply);
+    if(got && !ventMode) addFeedbackRow(reply);
     chatHistory.push({ role: 'user', text: text });
     chatHistory.push({ role: 'model', text: reply });
   } catch(e){
