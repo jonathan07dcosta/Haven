@@ -2007,6 +2007,7 @@ function resetReframe(){
 }
 
 /* ---------------- Suggested reframes (AI first, built-in fallback) ---------------- */
+let reframeError = '';
 let reframeReq = 0, reframeOffset = 0, reframeShown = [], reframeClosing = '';
 
 function clearReframeSuggestions(){
@@ -2054,8 +2055,10 @@ async function callReframeAI(prompt, ms){
       body: JSON.stringify({ message: prompt, history: [] })
     });
     const data = await res.json();
-    return data && data.reply ? String(data.reply) : null;
-  }catch(e){ return null; }
+    if(data && data.reply){ reframeError = ''; return String(data.reply); }
+    reframeError = 'server ' + res.status + ', no reply';
+    return null;
+  }catch(e){ reframeError = e.name === 'AbortError' ? 'timed out' : 'connection problem'; return null; }
   finally{ clearTimeout(timer); }
 }
 
@@ -2078,10 +2081,10 @@ async function aiReframes(thought, evidence, friend){
     'Part 5: one short closing sentence to "you" that is specific to this worry, not a platitude.\n' +
     'Be realistic and kind, never fake-positive, never deny the feeling, no clinical jargon. (Variation tag, only to vary your wording: ' + nonce + ')' +
     (reframeShown.length ? '\nDo not repeat or closely echo these earlier ones: ' + reframeShown.map(function(t){ return '"' + t + '"'; }).join(' ') : '');
-  const first = await callReframeAI(prompt, 10000);
+  const first = await callReframeAI(prompt, 30000);
   let parsed = parseReframeReply(first);
   if(parsed) return parsed;
-  const second = await callReframeAI(prompt + '\nReminder: reply with ONLY the 5 parts separated by |||, nothing before or after.', 8000);
+  const second = await callReframeAI(prompt + '\nReminder: reply with ONLY the 5 parts separated by |||, nothing before or after.', 25000);
   return parseReframeReply(second);
 }
 
@@ -2122,6 +2125,7 @@ async function loadReframes(more){
   if(!ai){
     moreBtn.textContent = 'Try again';
     box.innerHTML = '<p style="font-size:14px; color:var(--soft);">Haven\'s AI isn\'t answering right now, so I can\'t write a reframe for you yet. Please try again in a moment, or write your own below.</p>';
+    src.textContent = 'Error detail: ' + (reframeError || 'reply could not be read');
     return;
   }
   moreBtn.textContent = 'Show me different ones';
