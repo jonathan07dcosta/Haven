@@ -2085,7 +2085,11 @@ async function aiReframes(thought, evidence, friend){
   let parsed = parseReframeReply(first);
   if(parsed) return parsed;
   const second = await callReframeAI(prompt + '\nReminder: reply with ONLY the 5 parts separated by |||, nothing before or after.', 25000);
-  return parseReframeReply(second);
+  parsed = parseReframeReply(second);
+  if(parsed) return parsed;
+  // the AI answered but ignored the format: show its own words rather than an error
+  const raw = String(second || first || '').replace(/\|\|\|/g, ' ').replace(/\*\*/g, '').trim();
+  return raw ? { lead: '', list: [raw] } : null;
 }
 
 async function loadReframes(more){
